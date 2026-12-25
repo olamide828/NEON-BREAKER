@@ -1,0 +1,1829 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <meta name="theme-color" content="#090e13" />
+    <title>AFTERLIGHT // Last Signal</title>
+    <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Mono:wght@400;500&display=swap");
+      :root {
+        --ink: #f3f0e8;
+        --muted: #829098;
+        --lime: #c7f36b;
+        --orange: #ff794f;
+        --panel: rgba(10, 17, 22, 0.88);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #090e13;
+        color: var(--ink);
+        font-family: "Barlow Condensed", sans-serif;
+      }
+      body {
+        display: grid;
+        place-items: center;
+      }
+      #shell {
+        width: min(100vw, 150vh);
+        aspect-ratio: 3 / 2;
+        max-height: 100vh;
+        position: relative;
+        overflow: hidden;
+        background: #10191d;
+        box-shadow: 0 0 90px #000c;
+      }
+      #game {
+        position: absolute;
+        inset: 0;
+      }
+      #game canvas {
+        width: 100% !important;
+        height: 100% !important;
+        display: block;
+      }
+      #grain {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 3;
+        opacity: 0.12;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.25'/%3E%3C/svg%3E");
+      }
+      .hud {
+        position: absolute;
+        z-index: 4;
+        inset: 0;
+        pointer-events: none;
+        display: none;
+      }
+      .topbar {
+        position: absolute;
+        top: 20px;
+        left: 22px;
+        right: 22px;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .brand-small {
+        font:
+          500 10px "DM Mono",
+          monospace;
+        letter-spacing: 0.24em;
+        color: var(--lime);
+      }
+      .wave-title {
+        font-size: 25px;
+        line-height: 1;
+        font-weight: 900;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        margin-top: 4px;
+        text-shadow: 0 2px 8px #000;
+      }
+      .wave-title span {
+        color: var(--orange);
+      }
+      .statbox {
+        display: flex;
+        gap: 8px;
+      }
+      .stat {
+        min-width: 78px;
+        padding: 8px 12px;
+        border: 1px solid #ffffff1c;
+        background: #081014c9;
+        backdrop-filter: blur(8px);
+      }
+      .stat label {
+        display: block;
+        color: var(--muted);
+        font:
+          9px "DM Mono",
+          monospace;
+        letter-spacing: 0.12em;
+      }
+      .stat strong {
+        font-size: 19px;
+        line-height: 1.1;
+        font-weight: 800;
+      }
+      .health-wrap {
+        position: absolute;
+        left: 22px;
+        bottom: 22px;
+        width: 230px;
+      }
+      .bar-label {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font:
+          10px "DM Mono",
+          monospace;
+        letter-spacing: 0.12em;
+        margin-bottom: 6px;
+        text-shadow: 0 1px 5px #000;
+      }
+      .bar-label b {
+        font:
+          700 12px "Barlow Condensed",
+          sans-serif;
+      }
+      .bar {
+        width: 100%;
+        height: 8px;
+        background: #101719dd;
+        border: 1px solid #ffffff2b;
+        overflow: hidden;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        width: 100%;
+        transition: width 0.18s;
+        background: linear-gradient(90deg, #9bdc53, #d7f474);
+        box-shadow: 0 0 12px #c7f36666;
+      }
+      .xp-wrap {
+        position: absolute;
+        left: 22px;
+        bottom: 8px;
+        width: 230px;
+        height: 3px;
+        background: #26302c;
+      }
+      .xp-wrap i {
+        display: block;
+        height: 100%;
+        width: 0;
+        background: #84d9dc;
+        transition: width 0.2s;
+      }
+      .right-rail {
+        position: absolute;
+        right: 22px;
+        bottom: 22px;
+        text-align: right;
+      }
+      .objective {
+        color: #dfe9df;
+        font-size: 14px;
+        text-shadow: 0 2px 5px #000;
+      }
+      .objective b {
+        color: var(--lime);
+      }
+      .controls {
+        margin-top: 5px;
+        font:
+          10px "DM Mono",
+          monospace;
+        line-height: 1.8;
+        color: #a5b2ad;
+        text-shadow: 0 2px 5px #000;
+      }
+      .toast {
+        position: absolute;
+        z-index: 8;
+        top: 22%;
+        left: 50%;
+        transform: translate(-50%, -10px);
+        opacity: 0;
+        padding: 10px 18px;
+        background: #101a1c;
+        border: 1px solid #c7f36b66;
+        color: var(--lime);
+        font:
+          11px "DM Mono",
+          monospace;
+        letter-spacing: 0.12em;
+        transition: 0.25s;
+        white-space: nowrap;
+      }
+      .toast.show {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+      .overlay {
+        position: absolute;
+        z-index: 6;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: linear-gradient(90deg, #080e12e8, #0b1116a8 55%, #080e12cb);
+      }
+      .overlay.hidden {
+        display: none;
+      }
+      .card {
+        width: min(560px, 92%);
+        max-height: 94%;
+        overflow: auto;
+        padding: clamp(20px, 4vw, 42px);
+        border: 1px solid #d7e2d31f;
+        background: linear-gradient(
+          145deg,
+          rgba(17, 27, 31, 0.97),
+          rgba(8, 14, 18, 0.97)
+        );
+        box-shadow: 0 25px 90px #0009;
+        position: relative;
+      }
+      .card:before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 70px;
+        height: 3px;
+        background: var(--lime);
+      }
+      .eyebrow {
+        color: var(--lime);
+        font:
+          10px "DM Mono",
+          monospace;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+      }
+      h1 {
+        margin: 9px 0 0;
+        font-size: clamp(48px, 8vw, 84px);
+        font-weight: 900;
+        line-height: 0.8;
+        letter-spacing: -0.025em;
+      }
+      h1 em {
+        font-style: normal;
+        color: var(--lime);
+      }
+      .subtitle {
+        margin: 18px 0 24px;
+        max-width: 400px;
+        color: #a4b0ad;
+        font-size: 17px;
+        line-height: 1.3;
+      }
+      .rule {
+        height: 1px;
+        background: #ffffff19;
+        margin: 19px 0;
+      }
+      .btn {
+        border: 0;
+        cursor: pointer;
+        background: var(--lime);
+        color: #111810;
+        min-height: 45px;
+        padding: 0 20px;
+        font:
+          800 16px "Barlow Condensed",
+          sans-serif;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        transition:
+          transform 0.15s,
+          filter 0.15s;
+      }
+      .btn:hover {
+        transform: translateY(-2px);
+        filter: brightness(1.1);
+      }
+      .btn.secondary {
+        background: #1e2b2e;
+        color: #e9f0e5;
+        border: 1px solid #ffffff20;
+      }
+      .btn:disabled {
+        opacity: 0.38;
+        cursor: not-allowed;
+        transform: none;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .meta {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin: 14px 0 20px;
+      }
+      .meta-item {
+        padding: 10px 12px;
+        border: 1px solid #ffffff16;
+        background: #ffffff06;
+      }
+      .meta-item small {
+        display: block;
+        color: var(--muted);
+        font:
+          9px "DM Mono",
+          monospace;
+        letter-spacing: 0.12em;
+      }
+      .meta-item b {
+        font-size: 20px;
+      }
+      .upgrade-list {
+        display: grid;
+        gap: 9px;
+        margin: 18px 0;
+      }
+      .upgrade {
+        text-align: left;
+        color: var(--ink);
+        border: 1px solid #ffffff20;
+        background: #ffffff08;
+        padding: 12px 14px;
+        cursor: pointer;
+        display: grid;
+        grid-template-columns: 40px 1fr auto;
+        gap: 12px;
+        align-items: center;
+        transition: 0.15s;
+      }
+      .upgrade:hover {
+        border-color: var(--lime);
+        background: #c7f36b0d;
+        transform: translateX(3px);
+      }
+      .upgrade .icon {
+        font-size: 25px;
+        text-align: center;
+      }
+      .upgrade b {
+        display: block;
+        font-size: 18px;
+        text-transform: uppercase;
+      }
+      .upgrade small {
+        color: #99a6a2;
+        font:
+          10px "DM Mono",
+          monospace;
+      }
+      .upgrade .tag {
+        color: var(--lime);
+        font:
+          9px "DM Mono",
+          monospace;
+        text-align: right;
+      }
+      .footnote {
+        color: #778681;
+        font:
+          9px "DM Mono",
+          monospace;
+        line-height: 1.7;
+      }
+      .how-to-play {
+        display: grid;
+        gap: 6px;
+        margin-top: 18px;
+        color: #c4cfca;
+        font-size: 14px;
+      }
+      kbd {
+        display: inline-block;
+        min-width: 25px;
+        margin-right: 3px;
+        padding: 2px 5px;
+        color: var(--lime);
+        border: 1px solid #c7f36b55;
+        background: #c7f36b0d;
+        text-align: center;
+        font:
+          10px "DM Mono",
+          monospace;
+      }
+      .mobile-pad {
+        display: none;
+        position: absolute;
+        z-index: 5;
+        left: 14px;
+        bottom: 75px;
+        grid-template-columns: repeat(3, 40px);
+        grid-template-rows: repeat(2, 40px);
+        gap: 3px;
+        pointer-events: auto;
+      }
+      .mobile-pad button {
+        color: #fff;
+        background: #0b1518aa;
+        border: 1px solid #ffffff35;
+        font-size: 16px;
+        touch-action: none;
+      }
+      .mobile-pad button[data-dir="up"] {
+        grid-column: 2;
+      }
+      .mobile-pad button[data-dir="left"] {
+        grid-column: 1;
+        grid-row: 2;
+      }
+      .mobile-pad button[data-dir="down"] {
+        grid-column: 2;
+        grid-row: 2;
+      }
+      .mobile-pad button[data-dir="right"] {
+        grid-column: 3;
+        grid-row: 2;
+      }
+      .dash-button {
+        display: none;
+        position: absolute;
+        z-index: 5;
+        right: 18px;
+        bottom: 66px;
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        color: var(--lime);
+        background: #0b1518c9;
+        border: 1px solid #c7f36b80;
+        font:
+          800 11px "DM Mono",
+          monospace;
+        touch-action: none;
+      }
+      .pulse-button {
+        display: none;
+        position: absolute;
+        z-index: 5;
+        right: 84px;
+        bottom: 66px;
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        color: #ffb370;
+        background: #20130fc9;
+        border: 1px solid #ff9e5780;
+        font:
+          800 10px "DM Mono",
+          monospace;
+        touch-action: none;
+      }
+      @media (max-width: 700px) {
+        .topbar {
+          top: 10px;
+          left: 10px;
+          right: 10px;
+        }
+        .statbox {
+          gap: 3px;
+        }
+        .stat {
+          min-width: 40px;
+          padding: 4px;
+        }
+        .stat label {
+          font-size: 6px;
+        }
+        .stat strong {
+          font-size: 13px;
+        }
+        .wave-title {
+          font-size: 19px;
+        }
+        .brand-small {
+          font-size: 8px;
+        }
+        .health-wrap {
+          left: 10px;
+          bottom: 17px;
+          width: 150px;
+        }
+        .xp-wrap {
+          left: 10px;
+          bottom: 8px;
+          width: 150px;
+        }
+        .right-rail {
+          right: 10px;
+          bottom: 15px;
+        }
+        .controls {
+          display: none;
+        }
+        .objective {
+          font-size: 12px;
+        }
+        .mobile-pad {
+          display: grid;
+        }
+        .dash-button {
+          display: block;
+        }
+        .pulse-button {
+          display: block;
+        }
+        .card {
+          padding: 22px;
+        }
+        .meta-item b {
+          font-size: 17px;
+        }
+      }
+      @media (max-height: 430px) {
+        .card {
+          padding: 17px 24px;
+        }
+        .subtitle {
+          margin: 10px 0 14px;
+        }
+        h1 {
+          font-size: 50px;
+        }
+        .rule {
+          margin: 12px 0;
+        }
+        .meta {
+          margin: 8px 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="shell">
+      <div id="game"></div>
+      <div id="grain"></div>
+      <section class="hud" id="hud">
+        <div class="topbar">
+          <div>
+            <div class="brand-small">AFTERLIGHT / OUTPOST 09</div>
+            <div class="wave-title" id="phaseTitle">NIGHT <span>01</span></div>
+          </div>
+          <div class="statbox">
+            <div class="stat">
+              <label>LEVEL</label><strong id="levelStat">01</strong>
+            </div>
+            <div class="stat">
+              <label>SCRAP</label><strong id="scrapStat">0</strong>
+            </div>
+            <div class="stat">
+              <label>THREATS</label><strong id="threatStat">0</strong>
+            </div>
+            <div class="stat">
+              <label>STREAK</label><strong id="streakStat">0</strong>
+            </div>
+            <div class="stat">
+              <label>PULSE</label><strong id="pulseStat">READY</strong>
+            </div>
+            <div class="stat">
+              <label>RUN TIME</label><strong id="timeStat">00:00</strong>
+            </div>
+          </div>
+        </div>
+        <div class="health-wrap">
+          <div class="bar-label">
+            <span>VITALS</span><b id="healthText">100 / 100</b>
+          </div>
+          <div class="bar"><i id="healthBar"></i></div>
+        </div>
+        <div class="xp-wrap"><i id="xpBar"></i></div>
+        <div class="right-rail">
+          <div class="objective" id="objective">Hold out until dawn</div>
+          <div class="controls">
+            MOVE: WASD / ARROWS &nbsp;·&nbsp; HOLD CLICK: AIM/FIRE &nbsp;·&nbsp;
+            SPACE: DASH &nbsp;·&nbsp; Q: PULSE
+          </div>
+        </div>
+      </section>
+      <div id="toast" class="toast"></div>
+      <div id="mobilePad" class="mobile-pad">
+        <button data-dir="up">▲</button><button data-dir="left">◀</button
+        ><button data-dir="down">▼</button><button data-dir="right">▶</button>
+      </div>
+      <button id="dashButton" class="dash-button" aria-label="Dash">
+        DASH
+      </button>
+      <button id="pulseButton" class="pulse-button" aria-label="Shock pulse">
+        PULSE
+      </button>
+      <section class="overlay" id="menuOverlay">
+        <div class="card">
+          <div class="eyebrow">A roguelite survival run · Season 01</div>
+          <h1>AFTER<em>LIGHT</em></h1>
+          <p class="subtitle">
+            The sun went out three winters ago. Your beacon is the last warm
+            thing for miles. Keep it burning. Make it to dawn.
+          </p>
+          <div class="meta">
+            <div class="meta-item">
+              <small>BEST NIGHT</small><b id="bestNight">—</b>
+            </div>
+            <div class="meta-item">
+              <small>BANKED SCRAP</small><b id="bankedScrap">0</b>
+            </div>
+          </div>
+          <div class="row">
+            <button class="btn" id="startBtn">Begin your run&nbsp; →</button
+            ><span class="footnote" id="dailySeed"></span>
+          </div>
+          <div class="how-to-play">
+            <div class="eyebrow">HOW TO PLAY</div>
+            <div>
+              <kbd>W A S D</kbd> or <kbd>↑ ↓ ← →</kbd> Move around the beacon
+            </div>
+            <div>
+              <kbd>CLICK + HOLD</kbd> Aim and fire · release to auto-target
+            </div>
+            <div>
+              <kbd>SPACE</kbd> Dash · <kbd>Q</kbd> blast nearby enemies with a
+              shock pulse
+            </div>
+            <div>
+              Collect glowing drops · choose one upgrade each time you level up
+            </div>
+          </div>
+          <div class="rule"></div>
+          <div class="eyebrow">PERMANENT FIELD KIT · SPEND BANKED SCRAP</div>
+          <div class="row" style="margin-top: 11px">
+            <button class="btn secondary" id="buyVital">+ VITALITY · 30</button
+            ><button class="btn secondary" id="buyDamage">+ DAMAGE · 40</button
+            ><button class="btn secondary" id="buySpeed">
+              + MOBILITY · 35
+            </button>
+          </div>
+          <p class="footnote" style="margin-bottom: 0">
+            Every run is procedurally scattered. Level up mid-run to draft gear.
+            Elite hunts arrive every third night. Your field kit persists after
+            death.
+          </p>
+        </div>
+      </section>
+      <section class="overlay hidden" id="draftOverlay">
+        <div class="card">
+          <div class="eyebrow">FIELD ADAPTATION · CHOOSE ONE</div>
+          <h1 style="font-size: 48px">MAKE IT <em>COUNT.</em></h1>
+          <p class="subtitle" style="margin-bottom: 10px">
+            Your instincts sharpen. Pick a modification for this run.
+          </p>
+          <div class="upgrade-list" id="upgradeList"></div>
+          <div class="footnote">
+            Builds stack. There are no wrong answers—only the next night.
+          </div>
+        </div>
+      </section>
+      <section class="overlay hidden" id="endOverlay">
+        <div class="card">
+          <div class="eyebrow" id="endEyebrow">SIGNAL LOST</div>
+          <h1 id="endTitle">THE DARK <em>WON.</em></h1>
+          <p class="subtitle" id="endCopy"></p>
+          <div class="meta">
+            <div class="meta-item">
+              <small>NIGHTS SURVIVED</small><b id="endNight">0</b>
+            </div>
+            <div class="meta-item">
+              <small>THREATS CLEARED</small><b id="endKills">0</b>
+            </div>
+            <div class="meta-item">
+              <small>SCRAP BANKED</small><b id="endScrap">0</b>
+            </div>
+            <div class="meta-item">
+              <small>TIME ALIVE</small><b id="endTime">00:00</b>
+            </div>
+          </div>
+          <div class="row">
+            <button class="btn" id="againBtn">Run it back&nbsp; ↻</button
+            ><button class="btn secondary" id="homeBtn">Field kit</button>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script>
+      (() => {
+        const W = 960,
+          H = 640,
+          WORLD_W = 1800,
+          WORLD_H = 1300;
+        const STORE_KEY = "afterlight-save-v1";
+        const defaultSave = {
+          scrap: 0,
+          bestNight: 0,
+          vitality: 0,
+          damage: 0,
+          speed: 0,
+        };
+        let save = loadSave(),
+          sceneRef,
+          toastTimer;
+        const el = (id) => document.getElementById(id);
+        function loadSave() {
+          try {
+            return {
+              ...defaultSave,
+              ...JSON.parse(localStorage.getItem(STORE_KEY) || "{}"),
+            };
+          } catch {
+            return { ...defaultSave };
+          }
+        }
+        function persist() {
+          try {
+            localStorage.setItem(STORE_KEY, JSON.stringify(save));
+          } catch {}
+          updateMenu();
+        }
+        function updateMenu() {
+          el("bestNight").textContent = save.bestNight
+            ? String(save.bestNight).padStart(2, "0")
+            : "—";
+          el("bankedScrap").textContent = save.scrap;
+          el("buyVital").textContent =
+            `+ VITALITY · ${30 + save.vitality * 20}`;
+          el("buyDamage").textContent = `+ DAMAGE · ${40 + save.damage * 25}`;
+          el("buySpeed").textContent = `+ MOBILITY · ${35 + save.speed * 20}`;
+          el("dailySeed").textContent =
+            `DAILY SIGNAL · ${new Date().toISOString().slice(0, 10).replaceAll("-", "")}`;
+        }
+        function toast(message) {
+          const t = el("toast");
+          t.textContent = message;
+          t.classList.add("show");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => t.classList.remove("show"), 1800);
+        }
+        function showOverlay(id) {
+          document
+            .querySelectorAll(".overlay")
+            .forEach((x) => x.classList.add("hidden"));
+          el(id).classList.remove("hidden");
+        }
+
+        const game = new Phaser.Game({
+          type: Phaser.AUTO,
+          parent: "game",
+          width: W,
+          height: H,
+          backgroundColor: "#17201d",
+          antialias: true,
+          scale: {
+            mode: Phaser.Scale.FIT,
+            autoCenter: Phaser.Scale.CENTER_BOTH,
+          },
+          physics: { default: "arcade", arcade: { debug: false } },
+          scene: { create, update },
+        });
+
+        function create() {
+          Object.assign(this, {
+            drawWorld,
+            resetWorld,
+            movePlayer,
+            dash,
+            shockPulse,
+            drawAim,
+            shootAt,
+            killEnemy,
+            spawnEnemy,
+            fireAtTarget,
+            hitEnemy,
+            updateEnemies,
+            touchEnemy,
+            drop,
+            collectDrop,
+            updateBullets,
+            updateDrops,
+            updateNight,
+            addXp,
+            openDraft,
+            updateHud,
+            finishRun,
+          });
+          sceneRef = this;
+          this.physics.world.setBounds(0, 0, WORLD_W, WORLD_H);
+          this.cameras.main.setBounds(0, 0, WORLD_W, WORLD_H);
+          this.rng = new Phaser.Math.RandomDataGenerator([
+            String(new Date().toISOString().slice(0, 10)),
+          ]);
+          this.running = false;
+          this.paused = false;
+          this.night = 1;
+          this.phase = "night";
+          this.clock = 0;
+          this.runTime = 0;
+          this.spawnClock = 0;
+          this.fireClock = 0;
+          this.dashClock = 0;
+          this.pulseCooldown = 0;
+          this.nightClock = 0;
+          this.kills = 0;
+          this.runScrap = 0;
+          this.level = 1;
+          this.xp = 0;
+          this.nextXp = 6;
+          this.choiceOpen = false;
+          this.invuln = 0;
+          this.combo = 0;
+          this.comboClock = 0;
+          this.eliteSpawned = false;
+          this.playerBody = this.add
+            .circle(WORLD_W / 2, WORLD_H / 2, 17, 0x94c950)
+            .setStrokeStyle(3, 0xf0ffd4)
+            .setDepth(5);
+          this.playerHelmet = this.add
+            .circle(WORLD_W / 2, WORLD_H / 2 - 3, 10, 0xe4f3c7)
+            .setStrokeStyle(2, 0x263a2b)
+            .setDepth(6);
+          this.playerVisor = this.add
+            .ellipse(WORLD_W / 2 + 3, WORLD_H / 2 - 3, 10, 5, 0x253c3d)
+            .setDepth(7);
+          this.playerShadow = this.add
+            .ellipse(WORLD_W / 2, WORLD_H / 2 + 12, 30, 12, 0x000000, 0.35)
+            .setDepth(3);
+          this.physics.add.existing(this.playerBody);
+          this.playerBody.body.setCircle(12);
+          this.playerBody.body.setCollideWorldBounds(true);
+          this.keys = this.input.keyboard.addKeys(
+            "W,A,S,D,UP,DOWN,LEFT,RIGHT,SPACE,ESC,Q",
+          );
+          this.cursors = this.input.keyboard.createCursorKeys();
+          this.enemies = this.physics.add.group();
+          this.bullets = this.physics.add.group();
+          this.drops = this.physics.add.group();
+          this.obstacles = this.physics.add.staticGroup();
+          this.decor = this.add.graphics().setDepth(0);
+          this.fx = this.add.graphics().setDepth(8);
+          this.aimGraphic = this.add.graphics().setDepth(4);
+          this.drawWorld();
+          this.beacon = this.add
+            .circle(WORLD_W / 2, WORLD_H / 2, 64, 0xf6b851, 0.08)
+            .setStrokeStyle(2, 0xffc86a, 0.55)
+            .setDepth(1);
+          this.beaconCore = this.add
+            .circle(WORLD_W / 2, WORLD_H / 2, 12, 0xffc86a)
+            .setDepth(2);
+          this.tweens.add({
+            targets: this.beaconCore,
+            alpha: 0.55,
+            scale: 1.6,
+            duration: 900,
+            yoyo: true,
+            repeat: -1,
+          });
+          this.physics.add.overlap(
+            this.bullets,
+            this.enemies,
+            this.hitEnemy,
+            null,
+            this,
+          );
+          this.physics.add.overlap(
+            this.playerBody,
+            this.enemies,
+            this.touchEnemy,
+            null,
+            this,
+          );
+          this.physics.add.overlap(
+            this.playerBody,
+            this.drops,
+            this.collectDrop,
+            null,
+            this,
+          );
+          this.cameras.main.startFollow(this.playerBody, true, 0.08, 0.08);
+          this.cameras.main.setZoom(1);
+          this.input.keyboard.on("keydown-ESC", () => {
+            if (this.running && !this.choiceOpen) {
+              this.paused = !this.paused;
+              if (this.paused) {
+                this.physics.world.pause();
+                toast("PAUSED · PRESS ESC TO RESUME");
+              } else this.physics.world.resume();
+            }
+          });
+          this.input.keyboard.on("keydown-SPACE", () => this.dash());
+          this.input.keyboard.on("keydown-Q", () => this.shockPulse());
+          this.input.on("pointerdown", () => {
+            if (this.running && this.paused) {
+              this.paused = false;
+              this.physics.world.resume();
+            }
+          });
+          initMobile();
+          this.resetWorld();
+        }
+        function drawWorld() {
+          const g = this.decor;
+          g.fillStyle(0x29362f, 1);
+          g.fillRect(0, 0, WORLD_W, WORLD_H);
+          for (let x = 0; x < WORLD_W; x += 64)
+            for (let y = 0; y < WORLD_H; y += 64) {
+              const r = this.rng.frac();
+              if (r > 0.72) {
+                g.fillStyle(r > 0.92 ? 0x3a493e : 0x202c26, 0.72);
+                g.fillCircle(
+                  x + this.rng.between(-20, 20),
+                  y + this.rng.between(-20, 20),
+                  this.rng.between(2, 7),
+                );
+              }
+              if (r < 0.07) {
+                const sx = x + this.rng.between(8, 54),
+                  sy = y + this.rng.between(8, 54);
+                g.lineStyle(1, 0x54614d, 0.16);
+                g.lineBetween(
+                  sx,
+                  sy,
+                  sx + this.rng.between(-15, 15),
+                  sy + this.rng.between(-15, 15),
+                );
+              }
+            }
+          g.lineStyle(12, 0x131b18, 1);
+          g.strokeRect(6, 6, WORLD_W - 12, WORLD_H - 12);
+          for (let i = 0; i < 34; i++) {
+            const x = this.rng.between(60, WORLD_W - 60),
+              y = this.rng.between(60, WORLD_H - 60);
+            if (
+              Phaser.Math.Distance.Between(x, y, WORLD_W / 2, WORLD_H / 2) < 170
+            )
+              continue;
+            const rock = this.add
+              .ellipse(
+                x,
+                y,
+                this.rng.between(28, 60),
+                this.rng.between(18, 44),
+                0x344038,
+                1,
+              )
+              .setStrokeStyle(2, 0x53614e, 0.55)
+              .setDepth(2);
+            this.physics.add.existing(rock, true);
+            this.obstacles.add(rock);
+            rock.body.setCircle(Math.max(13, rock.width * 0.32));
+          }
+          this.physics.add.collider(this.playerBody, this.obstacles);
+          this.physics.add.collider(this.enemies, this.obstacles);
+        }
+        function resetWorld() {
+          this.physics.world.pause();
+          this.running = false;
+          this.paused = false;
+          this.choiceOpen = false;
+          this.night = 1;
+          this.phase = "night";
+          this.clock = 0;
+          this.runTime = 0;
+          this.spawnClock = 0;
+          this.fireClock = 0;
+          this.dashClock = 0;
+          this.pulseCooldown = 0;
+          this.nightClock = 0;
+          this.kills = 0;
+          this.runScrap = 0;
+          this.level = 1;
+          this.xp = 0;
+          this.nextXp = 6;
+          this.invuln = 0;
+          this.combo = 0;
+          this.comboClock = 0;
+          this.eliteSpawned = false;
+          this.playerBody.setPosition(WORLD_W / 2, WORLD_H / 2);
+          this.playerHelmet.setPosition(WORLD_W / 2, WORLD_H / 2 - 3);
+          this.playerVisor.setPosition(WORLD_W / 2 + 3, WORLD_H / 2 - 3);
+          this.playerBody.setAlpha(1);
+          this.playerBody.body.setVelocity(0, 0);
+          this.enemies.clear(true, true);
+          this.bullets.clear(true, true);
+          this.drops.clear(true, true);
+          this.maxHealth = 100 + save.vitality * 15;
+          this.health = this.maxHealth;
+          this.moveSpeed = 205 + save.speed * 12;
+          this.damage = 1 + save.damage * 0.25;
+          this.fireRate = 0.2;
+          this.bulletSpeed = 460;
+          this.pickupRadius = 75;
+          this.regen = 0;
+          this.multishot = 1;
+          this.crit = 0.08;
+          this.lifeSteal = 0;
+          this.dashPower = 470;
+          this.dashDuration = 130;
+          this.dashCooldown = 0;
+          this.pulseCooldown = 0;
+          this.magnet = 0;
+          this.shield = 0;
+          this.updateHud();
+          this.physics.world.resume();
+        }
+        function startRun() {
+          resetWorld.call(sceneRef);
+          sceneRef.running = true;
+          sceneRef.physics.world.resume();
+          sceneRef.spawnClock = 0.25;
+          el("hud").style.display = "block";
+          showOverlay("menuOverlay");
+          document
+            .querySelectorAll(".overlay")
+            .forEach((x) => x.classList.add("hidden"));
+          toast("MOVE + CLICK TO AIM/FIRE · SPACE DASH · Q SHOCK PULSE");
+        }
+        function update(time, delta) {
+          if (!this.running || this.choiceOpen || this.paused) return;
+          const dt = Math.min(delta / 1000, 0.05);
+          this.runTime += dt;
+          this.clock += dt;
+          this.nightClock += dt;
+          this.comboClock -= dt;
+          if (this.comboClock <= 0) this.combo = 0;
+          this.invuln = Math.max(0, this.invuln - dt);
+          this.dashClock = Math.max(0, this.dashClock - dt);
+          this.pulseCooldown = Math.max(0, this.pulseCooldown - dt);
+          this.fireClock -= dt;
+          this.movePlayer();
+          this.playerShadow.setPosition(
+            this.playerBody.x,
+            this.playerBody.y + 12,
+          );
+          this.playerHelmet.setPosition(
+            this.playerBody.x,
+            this.playerBody.y - 3,
+          );
+          this.playerVisor.setPosition(
+            this.playerBody.x + 3,
+            this.playerBody.y - 3,
+          );
+          this.drawAim();
+          this.spawnClock -= dt;
+          if (this.phase === "night" && this.spawnClock <= 0) {
+            if (this.enemies.countActive() < 46) this.spawnEnemy();
+            this.spawnClock = Math.max(0.3, 0.62 - this.night * 0.025);
+          }
+          if (this.fireClock <= 0) {
+            this.fireAtTarget();
+            this.fireClock = this.fireRate;
+          }
+          this.updateEnemies(dt);
+          this.updateBullets(dt);
+          this.updateDrops(dt);
+          this.updateNight(dt);
+          if (this.regen > 0)
+            this.health = Math.min(
+              this.maxHealth,
+              this.health + this.regen * dt,
+            );
+          this.updateHud();
+          if (this.health <= 0) this.finishRun();
+        }
+        function movePlayer() {
+          let x = 0,
+            y = 0;
+          const k = this.keys,
+            c = this.cursors;
+          if (k.A.isDown || c.left.isDown || this.touchLeft) x--;
+          if (k.D.isDown || c.right.isDown || this.touchRight) x++;
+          if (k.W.isDown || c.up.isDown || this.touchUp) y--;
+          if (k.S.isDown || c.down.isDown || this.touchDown) y++;
+          const v = new Phaser.Math.Vector2(x, y);
+          if (v.length() > 0) v.normalize();
+          if (this.dashClock > 0) {
+            this.playerBody.body.setVelocity(this.dashX, this.dashY);
+            this.playerBody.setAlpha(0.55);
+          } else {
+            this.playerBody.body.setVelocity(
+              v.x * this.moveSpeed,
+              v.y * this.moveSpeed,
+            );
+            this.playerBody.setAlpha(this.invuln > 0 ? 0.58 : 1);
+            if (v.length() > 0) {
+              this.facing = v;
+            }
+          }
+          const near = Phaser.Math.Distance.Between(
+            this.playerBody.x,
+            this.playerBody.y,
+            WORLD_W / 2,
+            WORLD_H / 2,
+          );
+          this.beacon.setAlpha(0.06 + Math.max(0, 1 - near / 330) * 0.15);
+        }
+        function dash() {
+          if (!this.running || this.choiceOpen || this.dashClock > 0) return;
+          if (this.dashCooldown > 0) {
+            toast(`DASH RECHARGING · ${this.dashCooldown.toFixed(1)}s`);
+            return;
+          }
+          let v = this.facing
+            ? this.facing.clone()
+            : new Phaser.Math.Vector2(1, 0);
+          const k = this.keys,
+            c = this.cursors;
+          const x =
+              (k.D.isDown || c.right.isDown ? 1 : 0) -
+              (k.A.isDown || c.left.isDown ? 1 : 0),
+            y =
+              (k.S.isDown || c.down.isDown ? 1 : 0) -
+              (k.W.isDown || c.up.isDown ? 1 : 0);
+          if (x || y) v.set(x, y).normalize();
+          this.dashX = v.x * this.dashPower;
+          this.dashY = v.y * this.dashPower;
+          this.dashClock = this.dashDuration / 1000;
+          this.dashCooldown = 2.8;
+          this.invuln = 0.38;
+          this.tweens.add({
+            targets: this.playerBody,
+            scale: 1.35,
+            duration: 90,
+            yoyo: true,
+          });
+        }
+        function drawAim() {
+          const pointer = this.input.activePointer;
+          const target =
+            pointer.isDown && pointer.withinGame
+              ? new Phaser.Math.Vector2(pointer.worldX, pointer.worldY)
+              : null;
+          let angle = this.facing
+            ? Phaser.Math.Angle.Between(0, 0, this.facing.x, this.facing.y)
+            : 0;
+          if (target) {
+            angle = Phaser.Math.Angle.Between(
+              this.playerBody.x,
+              this.playerBody.y,
+              target.x,
+              target.y,
+            );
+            this.facing = new Phaser.Math.Vector2(
+              Math.cos(angle),
+              Math.sin(angle),
+            );
+          }
+          this.playerVisor.setPosition(
+            this.playerBody.x + Math.cos(angle) * 5,
+            this.playerBody.y - 3 + Math.sin(angle) * 5,
+          );
+          if (target) {
+            this.aimGraphic.clear();
+            this.aimGraphic.lineStyle(2, 0xffc86a, 0.72);
+            this.aimGraphic.lineBetween(
+              this.playerBody.x + Math.cos(angle) * 19,
+              this.playerBody.y + Math.sin(angle) * 19,
+              target.x,
+              target.y,
+            );
+          } else this.aimGraphic.clear();
+        }
+        function shockPulse() {
+          if (!this.running || this.choiceOpen || this.pulseCooldown > 0)
+            return;
+          this.pulseCooldown = 7;
+          const cx = this.playerBody.x,
+            cy = this.playerBody.y,
+            radius = 205;
+          const ring = this.add
+            .circle(cx, cy, 18, 0xff9e57, 0.12)
+            .setStrokeStyle(5, 0xffc16f, 0.95)
+            .setDepth(7);
+          this.tweens.add({
+            targets: ring,
+            scale: radius / 18,
+            alpha: 0,
+            duration: 370,
+            ease: "Cubic.easeOut",
+            onComplete: () => ring.destroy(),
+          });
+          this.cameras.main.shake(160, 0.009);
+          let hitCount = 0;
+          this.enemies.children.iterate((enemy) => {
+            if (!enemy || !enemy.active) return;
+            const distance = Phaser.Math.Distance.Between(
+              cx,
+              cy,
+              enemy.x,
+              enemy.y,
+            );
+            if (distance > radius) return;
+            hitCount++;
+            enemy.hp -= 5.5 + this.level * 0.35;
+            enemy.stun = 0.38;
+            const angle = Phaser.Math.Angle.Between(cx, cy, enemy.x, enemy.y);
+            enemy.body.setVelocity(
+              Math.cos(angle) * 390,
+              Math.sin(angle) * 390,
+            );
+            enemy.setTint(0xffe0a0);
+            this.time.delayedCall(110, () => {
+              if (enemy.active) enemy.clearTint();
+            });
+            if (enemy.hp <= 0) this.killEnemy(enemy);
+          });
+          this.playerBody.setTint(0xffc16f);
+          this.time.delayedCall(130, () => this.playerBody.clearTint());
+          toast(
+            hitCount
+              ? `SHOCK PULSE · ${hitCount} TARGET${hitCount === 1 ? "" : "S"} HIT`
+              : "SHOCK PULSE · CLEAR THE SPACE",
+          );
+        }
+        function spawnEnemy() {
+          const angle = this.rng.realInRange(0, Math.PI * 2);
+          const distance = this.rng.between(340, 490);
+          const x = Phaser.Math.Clamp(
+            this.playerBody.x + Math.cos(angle) * distance,
+            28,
+            WORLD_W - 28,
+          );
+          const y = Phaser.Math.Clamp(
+            this.playerBody.y + Math.sin(angle) * distance,
+            28,
+            WORLD_H - 28,
+          );
+          const roll = this.rng.frac(),
+            elite =
+              this.night % 3 === 0 && (!this.eliteSpawned || roll < 0.025),
+            type = elite
+              ? "stalker"
+              : roll < 0.17
+                ? "runner"
+                : roll < 0.29
+                  ? "brute"
+                  : "drifter";
+          const spec = {
+            drifter: {
+              r: 12,
+              hp: 2 + this.night * 0.35,
+              speed: 70 + this.night * 2,
+              color: 0x90a87a,
+              dmg: 9,
+              score: 1,
+            },
+            runner: {
+              r: 9,
+              hp: 1.5 + this.night * 0.25,
+              speed: 125 + this.night * 2,
+              color: 0xe5c16d,
+              dmg: 7,
+              score: 1,
+            },
+            brute: {
+              r: 19,
+              hp: 7 + this.night * 0.9,
+              speed: 43 + this.night * 1.5,
+              color: 0xb76654,
+              dmg: 18,
+              score: 3,
+            },
+            stalker: {
+              r: 23,
+              hp: 24 + this.night * 1.4,
+              speed: 67 + this.night,
+              color: 0xbd75df,
+              dmg: 22,
+              score: 12,
+            },
+          }[type];
+          const enemy = this.add
+            .circle(x, y, spec.r, spec.color)
+            .setStrokeStyle(elite ? 4 : 2, elite ? 0xf1c8ff : 0x263027)
+            .setDepth(4);
+          this.physics.add.existing(enemy);
+          enemy.body.setCircle(spec.r);
+          enemy.hp = spec.hp;
+          enemy.maxHp = spec.hp;
+          enemy.speed = spec.speed;
+          enemy.contact = spec.dmg;
+          enemy.score = spec.score;
+          enemy.type = type;
+          enemy.elite = elite;
+          enemy.attackClock = 0;
+          enemy.stun = 0;
+          enemy.setData("alive", true);
+          this.enemies.add(enemy);
+          if (elite) {
+            this.eliteSpawned = true;
+            enemy.setScale(1.2);
+            this.tweens.add({
+              targets: enemy,
+              alpha: 0.72,
+              duration: 450,
+              yoyo: true,
+              repeat: -1,
+            });
+            toast("ELITE STALKER DETECTED");
+          }
+        }
+        function fireAtTarget() {
+          let target = null,
+            best = 590;
+          const pointer = this.input.activePointer;
+          if (pointer.isDown && pointer.withinGame) {
+            const angle = Phaser.Math.Angle.Between(
+              this.playerBody.x,
+              this.playerBody.y,
+              pointer.worldX,
+              pointer.worldY,
+            );
+            this.shootAt(angle);
+            return;
+          }
+          this.enemies.children.iterate((e) => {
+            if (!e || !e.active) return;
+            const d = Phaser.Math.Distance.Between(
+              this.playerBody.x,
+              this.playerBody.y,
+              e.x,
+              e.y,
+            );
+            if (d < best) {
+              best = d;
+              target = e;
+            }
+          });
+          if (!target) return;
+          const angle = Phaser.Math.Angle.Between(
+            this.playerBody.x,
+            this.playerBody.y,
+            target.x,
+            target.y,
+          );
+          this.shootAt(angle);
+        }
+        function shootAt(angle) {
+          for (let i = 0; i < this.multishot; i++) {
+            const spread = (i - (this.multishot - 1) / 2) * 0.12,
+              a = angle + spread;
+            const b = this.add
+              .circle(
+                this.playerBody.x + Math.cos(a) * 18,
+                this.playerBody.y + Math.sin(a) * 18,
+                4,
+                0xd9f4ae,
+              )
+              .setStrokeStyle(1, 0x507744)
+              .setDepth(6);
+            this.physics.add.existing(b);
+            b.body.setCircle(5);
+            b.body.setVelocity(
+              Math.cos(a) * this.bulletSpeed,
+              Math.sin(a) * this.bulletSpeed,
+            );
+            b.life = 1.25;
+            b.hit = this.damage * (this.rng.frac() < this.crit ? 2 : 1);
+            this.bullets.add(b);
+          }
+        }
+        function hitEnemy(b, e) {
+          if (!b.active || !e.active) return;
+          b.destroy();
+          e.hp -= b.hit;
+          this.tweens.add({ targets: e, alpha: 0.4, duration: 55, yoyo: true });
+          if (e.hp <= 0) {
+            this.killEnemy(e);
+          }
+        }
+        function killEnemy(e) {
+          if (!e.active) return;
+          const x = e.x,
+            y = e.y,
+            color = e.elite ? 0xc77cf4 : e.fillColor;
+          for (let i = 0; i < 5; i++) {
+            const bit = this.add
+              .circle(x, y, Phaser.Math.Between(2, 5), color)
+              .setDepth(7);
+            const a = (Math.PI * 2 * i) / 5 + Math.random() * 0.4;
+            this.tweens.add({
+              targets: bit,
+              x: x + Math.cos(a) * Phaser.Math.Between(18, 38),
+              y: y + Math.sin(a) * Phaser.Math.Between(18, 38),
+              alpha: 0,
+              scale: 0.25,
+              duration: 280,
+              ease: "Cubic.easeOut",
+              onComplete: () => bit.destroy(),
+            });
+          }
+          this.cameras.main.shake(55, e.elite ? 0.004 : 0.0015);
+          this.combo++;
+          this.comboClock = 3.5;
+          this.kills++;
+          if (this.combo % 5 === 0) {
+            this.runScrap++;
+            toast(`KILL STREAK ×${this.combo} · BONUS SCRAP`);
+          }
+          if (this.lifeSteal > 0 && this.rng.frac() < this.lifeSteal)
+            this.health = Math.min(this.maxHealth, this.health + 1);
+          this.addXp(e.score);
+          if (e.elite) {
+            this.drop(x, y, "cache");
+            toast("ELITE DOWN · SUPPLY CACHE");
+          } else if (this.rng.frac() < 0.24)
+            this.drop(x, y, this.rng.frac() < 0.33 ? "med" : "scrap");
+          e.destroy();
+        }
+        function updateEnemies(dt) {
+          this.enemies.children.iterate((e) => {
+            if (!e || !e.active) return;
+            if (e.stun > 0) {
+              e.stun = Math.max(0, e.stun - dt);
+              return;
+            }
+            const a = Phaser.Math.Angle.Between(
+              e.x,
+              e.y,
+              this.playerBody.x,
+              this.playerBody.y,
+            );
+            if (this.phase === "night")
+              e.body.setVelocity(Math.cos(a) * e.speed, Math.sin(a) * e.speed);
+            else e.body.setVelocity(0, 0);
+          });
+          if (this.dashClock <= 0 && this.dashCooldown > 0)
+            this.dashCooldown = Math.max(0, this.dashCooldown - dt);
+        }
+        function touchEnemy(p, e) {
+          if (this.invuln > 0 || !e.active) return;
+          if (this.shield > 0) {
+            this.shield--;
+            e.hp -= 8;
+            this.invuln = 0.5;
+            toast("WARD CHARGE · " + this.shield + " LEFT");
+            if (e.hp <= 0) {
+              this.kills++;
+              this.addXp(e.score);
+              e.destroy();
+            }
+            return;
+          }
+          this.health -= e.contact;
+          this.invuln = 0.8;
+          this.cameras.main.shake(110, 0.004);
+          const angle = Phaser.Math.Angle.Between(e.x, e.y, p.x, p.y);
+          p.body.setVelocity(Math.cos(angle) * 280, Math.sin(angle) * 280);
+          this.playerBody.setTint(0xff6b54);
+          this.time.delayedCall(130, () => this.playerBody.clearTint());
+        }
+        function drop(x, y, type) {
+          const color =
+              type === "med"
+                ? 0xff806d
+                : type === "cache"
+                  ? 0xffc95f
+                  : 0x81dce2,
+            size = type === "cache" ? 12 : 8;
+          const d = this.add
+            .circle(x, y, size, color)
+            .setStrokeStyle(2, 0x101917)
+            .setDepth(3);
+          this.physics.add.existing(d);
+          d.body.setCircle(size + this.magnet);
+          d.type = type;
+          d.age = 0;
+          this.drops.add(d);
+          this.tweens.add({
+            targets: d,
+            y: y - 7,
+            duration: 400,
+            yoyo: true,
+            repeat: -1,
+            ease: "Sine.easeInOut",
+          });
+        }
+        function collectDrop(p, d) {
+          if (!d.active) return;
+          if (d.type === "med") {
+            this.health = Math.min(this.maxHealth, this.health + 28);
+            toast("FIELD MEDKIT +28 VITALS");
+          } else if (d.type === "cache") {
+            this.runScrap += 15;
+            this.health = Math.min(this.maxHealth, this.health + 18);
+            this.shield = Math.min(3, this.shield + 1);
+            toast("SUPPLY CACHE · +15 SCRAP · WARD CHARGED");
+          } else {
+            this.runScrap += 2;
+            toast("SALVAGED +2 SCRAP");
+          }
+          d.destroy();
+        }
+        function updateBullets(dt) {
+          this.bullets.children.iterate((b) => {
+            if (!b || !b.active) return;
+            b.life -= dt;
+            if (
+              b.life <= 0 ||
+              b.x < 0 ||
+              b.y < 0 ||
+              b.x > WORLD_W ||
+              b.y > WORLD_H
+            )
+              b.destroy();
+          });
+        }
+        function updateDrops(dt) {
+          this.drops.children.iterate((d) => {
+            if (!d || !d.active) return;
+            d.age += dt;
+            const dist = Phaser.Math.Distance.Between(
+              d.x,
+              d.y,
+              this.playerBody.x,
+              this.playerBody.y,
+            );
+            if (dist < this.pickupRadius + this.magnet * 2) {
+              const a = Phaser.Math.Angle.Between(
+                  d.x,
+                  d.y,
+                  this.playerBody.x,
+                  this.playerBody.y,
+                ),
+                v = 130 + this.magnet;
+              d.body.setVelocity(Math.cos(a) * v, Math.sin(a) * v);
+            }
+            if (d.age > 22) d.destroy();
+          });
+        }
+        function updateNight(dt) {
+          if (this.phase === "night" && this.nightClock >= 36) {
+            this.phase = "dawn";
+            this.nightClock = 0;
+            this.enemies.children.iterate((e) => {
+              if (e && e.active) {
+                e.body.setVelocity(0, 0);
+                e.body.enable = false;
+              }
+            });
+            this.spawnClock = 99;
+            this.health = Math.min(this.maxHealth, this.health + 12);
+            this.runScrap += 5 + this.night;
+            toast(
+              `DAWN ${String(this.night).padStart(2, "0")} · +${5 + this.night} SCRAP · RECOVER`,
+            );
+            this.updateHud();
+          } else if (this.phase === "dawn" && this.nightClock >= 9) {
+            this.night++;
+            this.phase = "night";
+            this.nightClock = 0;
+            this.spawnClock = 0.4;
+            this.eliteSpawned = false;
+            this.enemies.children.iterate((e) => {
+              if (e && e.active) e.destroy();
+            });
+            toast(
+              `NIGHT ${String(this.night).padStart(2, "0")} · THEY FOUND YOU`,
+            );
+          }
+        }
+        function addXp(amount) {
+          this.xp += amount;
+          while (this.xp >= this.nextXp) {
+            this.xp -= this.nextXp;
+            this.level++;
+            this.nextXp = Math.floor(this.nextXp * 1.32 + 2);
+            this.openDraft();
+            break;
+          }
+        }
+        const upgrades = [
+          {
+            id: "rapid",
+            icon: "⚡",
+            name: "Overclocked coil",
+            desc: "Fire 22% faster",
+            tag: "DAMAGE",
+            apply: (s) => (s.fireRate = Math.max(0.14, s.fireRate * 0.78)),
+          },
+          {
+            id: "heavy",
+            icon: "✦",
+            name: "Piercer rounds",
+            desc: "Deal 1.5× bullet damage",
+            tag: "DAMAGE",
+            apply: (s) => (s.damage *= 1.5),
+          },
+          {
+            id: "vital",
+            icon: "♡",
+            name: "Trauma gel",
+            desc: "Restore 35% health and +20 max vitality",
+            tag: "SURVIVE",
+            apply: (s) => {
+              s.maxHealth += 20;
+              s.health = Math.min(s.maxHealth, s.health + s.maxHealth * 0.35);
+            },
+          },
+          {
+            id: "stride",
+            icon: "➤",
+            name: "Runner’s harness",
+            desc: "Move 14% faster",
+            tag: "MOBILITY",
+            apply: (s) => (s.moveSpeed *= 1.14),
+          },
+          {
+            id: "spread",
+            icon: "⟡",
+            name: "Twin emitter",
+            desc: "Fire one extra bolt per volley",
+            tag: "WEAPON",
+            apply: (s) => (s.multishot = Math.min(5, s.multishot + 1)),
+          },
+          {
+            id: "magnet",
+            icon: "◉",
+            name: "Salvage magnet",
+            desc: "Pull drops from much farther away",
+            tag: "UTILITY",
+            apply: (s) => {
+              s.magnet += 115;
+              s.pickupRadius += 35;
+            },
+          },
+          {
+            id: "ward",
+            icon: "⛨",
+            name: "Aegis cell",
+            desc: "Gain a ward that blocks one hit (max 3)",
+            tag: "SURVIVE",
+            apply: (s) => (s.shield = Math.min(3, s.shield + 1)),
+          },
+          {
+            id: "crit",
+            icon: "✹",
+            name: "Weakpoint lens",
+            desc: "Critical chance increased by 15%",
+            tag: "DAMAGE",
+            apply: (s) => (s.crit = Math.min(0.65, s.crit + 0.15)),
+          },
+          {
+            id: "regen",
+            icon: "⌁",
+            name: "Nanite stitcher",
+            desc: "Regenerate 1.2 vitality every second",
+            tag: "SURVIVE",
+            apply: (s) => (s.regen += 1.2),
+          },
+          {
+            id: "life",
+            icon: "◈",
+            name: "Leeching edge",
+            desc: "Small chance to heal on every kill",
+            tag: "SURVIVE",
+            apply: (s) => (s.lifeSteal = Math.min(0.7, s.lifeSteal + 0.18)),
+          },
+        ];
+        function openDraft() {
+          this.choiceOpen = true;
+          this.physics.world.pause();
+          const choices = Phaser.Utils.Array.Shuffle(upgrades.slice()).slice(
+              0,
+              3,
+            ),
+            list = el("upgradeList");
+          list.innerHTML = "";
+          choices.forEach((u) => {
+            const button = document.createElement("button");
+            button.className = "upgrade";
+            button.innerHTML = `<span class="icon">${u.icon}</span><span><b>${u.name}</b><small>${u.desc}</small></span><span class="tag">${u.tag}<br>SELECT ↗</span>`;
+            button.onclick = () => {
+              u.apply(this);
+              this.choiceOpen = false;
+              this.physics.world.resume();
+              el("draftOverlay").classList.add("hidden");
+              toast(`MOD INSTALLED · ${u.name.toUpperCase()}`);
+              this.updateHud();
+              if (this.xp >= this.nextXp) this.addXp(0);
+            };
+            list.appendChild(button);
+          });
+          showOverlay("draftOverlay");
+        }
+        function updateHud() {
+          el("phaseTitle").innerHTML =
+            this.phase === "dawn"
+              ? `DAWN <span>${String(this.night).padStart(2, "0")}</span>`
+              : `NIGHT <span>${String(this.night).padStart(2, "0")}</span>`;
+          el("levelStat").textContent = String(this.level).padStart(2, "0");
+          el("scrapStat").textContent = this.runScrap;
+          el("threatStat").textContent = this.enemies.countActive();
+          el("streakStat").textContent = this.combo;
+          el("pulseStat").textContent =
+            this.pulseCooldown > 0
+              ? `${this.pulseCooldown.toFixed(1)}s`
+              : "READY";
+          el("timeStat").textContent = formatTime(this.runTime);
+          el("healthText").textContent =
+            `${Math.ceil(this.health)} / ${Math.ceil(this.maxHealth)}`;
+          el("healthBar").style.width =
+            `${Math.max(0, (this.health / this.maxHealth) * 100)}%`;
+          el("healthBar").style.background =
+            this.health / this.maxHealth < 0.3
+              ? "linear-gradient(90deg,#d84d42,#ff9175)"
+              : "linear-gradient(90deg,#9bdc53,#d7f474)";
+          el("xpBar").style.width = `${(this.xp / this.nextXp) * 100}%`;
+          el("objective").innerHTML =
+            this.phase === "dawn"
+              ? `<b>SAFE WINDOW</b> · NIGHT ${this.night + 1} IN ${Math.ceil(9 - this.nightClock)}s`
+              : `SURVIVE THE DARK · <b>${Math.ceil(36 - this.nightClock)}s</b> TO DAWN`;
+        }
+        function finishRun() {
+          if (!this.running) return;
+          this.running = false;
+          this.physics.world.pause();
+          el("hud").style.display = "none";
+          const banked = this.runScrap + Math.floor(this.kills / 5),
+            isRecord = this.night > save.bestNight;
+          save.scrap += banked;
+          save.bestNight = Math.max(save.bestNight, this.night);
+          persist();
+          el("endEyebrow").textContent = isRecord
+            ? "SIGNAL LOST · NEW RECORD"
+            : "SIGNAL LOST";
+          el("endTitle").innerHTML =
+            this.night >= 8
+              ? "YOU HELD <em>THE LINE.</em>"
+              : "THE DARK <em>WON.</em>";
+          el("endCopy").textContent =
+            this.night >= 8
+              ? "Eight nights. The beacon still burns. The signal is getting stronger…"
+              : "The beacon is cold. But every scrap you carried home makes the next run a little less impossible.";
+          el("endNight").textContent = String(this.night).padStart(2, "0");
+          el("endKills").textContent = this.kills;
+          el("endScrap").textContent = `+${banked}`;
+          el("endTime").textContent = formatTime(this.runTime);
+          showOverlay("endOverlay");
+        }
+        function formatTime(seconds) {
+          const m = Math.floor(seconds / 60),
+            s = Math.floor(seconds % 60);
+          return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+        }
+        function buyUpgrade(key, cost) {
+          if (save.scrap < cost) {
+            toast("NOT ENOUGH BANKED SCRAP");
+            return;
+          }
+          save.scrap -= cost;
+          save[key]++;
+          persist();
+          toast("FIELD KIT UPGRADED");
+        }
+        function initMobile() {
+          el("dashButton").addEventListener("pointerdown", (e) => {
+            e.preventDefault();
+            if (sceneRef) sceneRef.dash();
+          });
+          el("pulseButton").addEventListener("pointerdown", (e) => {
+            e.preventDefault();
+            if (sceneRef) sceneRef.shockPulse();
+          });
+          document.querySelectorAll(".mobile-pad button").forEach((btn) => {
+            const dir = btn.dataset.dir,
+              prop = {
+                up: "touchUp",
+                down: "touchDown",
+                left: "touchLeft",
+                right: "touchRight",
+              }[dir];
+            const down = (e) => {
+                e.preventDefault();
+                if (sceneRef) sceneRef[prop] = true;
+              },
+              up = (e) => {
+                e.preventDefault();
+                if (sceneRef) sceneRef[prop] = false;
+              };
+            btn.addEventListener("pointerdown", down);
+            btn.addEventListener("pointerup", up);
+            btn.addEventListener("pointerleave", up);
+            btn.addEventListener("pointercancel", up);
+          });
+        }
+        el("startBtn").onclick = startRun;
+        el("againBtn").onclick = startRun;
+        el("homeBtn").onclick = () => {
+          el("hud").style.display = "none";
+          showOverlay("menuOverlay");
+        };
+        el("buyVital").onclick = () =>
+          buyUpgrade("vitality", 30 + save.vitality * 20);
+        el("buyDamage").onclick = () =>
+          buyUpgrade("damage", 40 + save.damage * 25);
+        el("buySpeed").onclick = () =>
+          buyUpgrade("speed", 35 + save.speed * 20);
+        updateMenu();
+      })();
+    </script>
+  </body>
+</html>
