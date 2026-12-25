@@ -808,6 +808,9 @@
         const $ = (id) => document.getElementById(id);
         const keys = Object.create(null),
           pointer = { x: W / 2, y: H / 2, down: false, inside: false };
+        let touchMode = window.matchMedia(
+          "(max-width: 700px), (pointer: coarse)",
+        ).matches;
         const saveKey = "neon-breaker-best-v1";
         let best = 0;
         try {
@@ -874,8 +877,12 @@
         function resize() {
           const dpr = Math.min(window.devicePixelRatio || 1, 2),
             r = canvas.getBoundingClientRect();
+          const oldW = W,
+            oldH = H;
           W = r.width < r.height ? 640 : 960;
           H = W * (r.height / r.width);
+          const sx = W / oldW,
+            sy = H / oldH;
           canvas.width = Math.round(r.width * dpr);
           canvas.height = Math.round(r.height * dpr);
           screenScale = canvas.width / W;
@@ -885,6 +892,8 @@
             star.y %= H;
           }
           if (player) {
+            player.x *= sx;
+            player.y *= sy;
             player.x = Math.min(
               W - player.r - 10,
               Math.max(player.r + 10, player.x),
@@ -893,6 +902,18 @@
               H - player.r - 10,
               Math.max(player.r + 10, player.y),
             );
+          }
+          for (const object of [
+            ...bullets,
+            ...enemyShots,
+            ...enemies,
+            ...pickups,
+            ...particles,
+          ]) {
+            object.x *= sx;
+            object.y *= sy;
+            if (object.vx !== undefined) object.vx *= sx;
+            if (object.vy !== undefined) object.vy *= sy;
           }
         }
         window.addEventListener("resize", resize);
