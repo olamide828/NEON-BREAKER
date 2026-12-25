@@ -27,6 +27,9 @@
       * {
         box-sizing: border-box;
       }
+      [hidden] {
+        display: none !important;
+      }
       html,
       body {
         width: 100%;
@@ -238,6 +241,133 @@
       }
       .overlay.hidden {
         display: none;
+      }
+      #splash {
+        overflow: hidden;
+        background:
+          radial-gradient(circle at 50% 43%, #12345175 0, transparent 30%),
+          radial-gradient(ellipse at 50% 100%, #35143282 0, transparent 54%),
+          #050713f5;
+      }
+      .splash-grid {
+        position: absolute;
+        inset: -30%;
+        opacity: 0.24;
+        background-image:
+          linear-gradient(#71f7ff20 1px, transparent 1px),
+          linear-gradient(90deg, #71f7ff20 1px, transparent 1px);
+        background-size: 46px 46px;
+        transform: perspective(360px) rotateX(62deg) scale(1.5);
+        mask-image: linear-gradient(
+          transparent,
+          #000 35%,
+          #000 80%,
+          transparent
+        );
+        animation: splash-drift 12s linear infinite;
+      }
+      .splash-card {
+        position: relative;
+        z-index: 1;
+        width: min(680px, 96%);
+        padding: clamp(24px, 6vw, 58px) 20px;
+        text-align: center;
+        animation: splash-arrive 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      }
+      .splash-emblem {
+        display: grid;
+        place-items: center;
+        width: 92px;
+        height: 92px;
+        margin: 0 auto 25px;
+        border: 1px solid #71f7ff72;
+        border-radius: 26px;
+        background: linear-gradient(145deg, #71f7ff18, #ff4c9b12);
+        box-shadow:
+          0 0 45px #71f7ff22,
+          inset 0 0 28px #71f7ff10;
+        transform: rotate(45deg);
+        animation: emblem-pulse 2.6s ease-in-out infinite;
+      }
+      .splash-emblem svg {
+        width: 52px;
+        transform: rotate(-45deg);
+        filter: drop-shadow(0 0 9px #71f7ff99);
+      }
+      .splash-brand {
+        color: var(--cyan);
+        font:
+          10px "Space Mono",
+          monospace;
+        letter-spacing: 0.32em;
+      }
+      .splash-title {
+        margin: 14px 0 0;
+        font-size: clamp(55px, 12vw, 112px);
+        line-height: 0.78;
+        letter-spacing: -0.07em;
+        text-shadow: 0 0 40px #71f7ff20;
+      }
+      .splash-title span {
+        color: var(--pink);
+        text-shadow: 0 0 30px #ff4c9b45;
+      }
+      .splash-tagline {
+        margin: 22px 0 28px;
+        color: #aebdd5;
+        font:
+          10px "Space Mono",
+          monospace;
+        letter-spacing: 0.14em;
+      }
+      .splash-enter {
+        min-width: 218px;
+        animation: enter-glow 1.8s ease-in-out infinite;
+      }
+      .splash-foot {
+        margin-top: 18px;
+        color: #7f91b1;
+        font:
+          8px "Space Mono",
+          monospace;
+        letter-spacing: 0.16em;
+      }
+      @keyframes splash-drift {
+        to {
+          background-position:
+            0 46px,
+            46px 0;
+        }
+      }
+      @keyframes splash-arrive {
+        from {
+          opacity: 0;
+          transform: translateY(18px) scale(0.98);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+      @keyframes emblem-pulse {
+        50% {
+          box-shadow:
+            0 0 64px #71f7ff3c,
+            inset 0 0 34px #71f7ff1c;
+        }
+      }
+      @keyframes enter-glow {
+        50% {
+          box-shadow: 0 0 36px #71f7ff75;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .splash-grid,
+        .splash-card,
+        .splash-emblem,
+        .splash-enter {
+          animation: none;
+        }
       }
       .card {
         width: min(540px, 95%);
@@ -710,7 +840,39 @@
           Ⅱ
         </button>
       </div>
-      <section class="overlay" id="menu">
+      <section
+        class="overlay"
+        id="splash"
+        aria-label="Neon Breaker splash screen"
+      >
+        <div class="splash-grid" aria-hidden="true"></div>
+        <div class="splash-card">
+          <div class="splash-emblem" aria-hidden="true">
+            <svg viewBox="0 0 64 64" fill="none">
+              <path
+                d="M43 32 16 17l5 15-5 15 27-15Z"
+                fill="#71f7ff"
+                stroke="#efffff"
+                stroke-width="2.5"
+                stroke-linejoin="round"
+              />
+              <circle cx="32" cy="32" r="4" fill="#ff4c9b" />
+            </svg>
+          </div>
+          <div class="splash-brand">ARENA ZERO // SYSTEM ONLINE</div>
+          <h1 class="splash-title">NEON<br /><span>BREAKER</span></h1>
+          <p class="splash-tagline">
+            ONE PILOT. ENDLESS WAVES. NO SECOND CHANCES.
+          </p>
+          <button class="btn splash-enter" id="splashEnter">
+            ENTER THE ARENA&nbsp; →
+          </button>
+          <div class="splash-foot">
+            TAP TO CONTINUE &nbsp;·&nbsp; PRESS ENTER
+          </div>
+        </div>
+      </section>
+      <section class="overlay hidden" id="menu">
         <div class="card">
           <div class="kicker">ARCADE SURVIVAL · WAVE ASSAULT</div>
           <h1>NEON<br /><span>BREAKER</span></h1>
@@ -816,7 +978,8 @@
         try {
           best = Number(localStorage.getItem(saveKey)) || 0;
         } catch {}
-        let state = "menu",
+        $("menuBest").textContent = best.toLocaleString();
+        let state = "splash",
           last = 0,
           time = 0,
           shake = 0,
@@ -972,6 +1135,12 @@
           $("pauseTouch").style.display = "grid";
           beginWave();
           toast("WAVE 1 INCOMING");
+        }
+        function showMenu() {
+          if (state !== "splash") return;
+          state = "menu";
+          $("splash").classList.add("hidden");
+          $("menu").classList.remove("hidden");
         }
         function hideOverlays() {
           document
@@ -1452,7 +1621,7 @@
                 : b,
             );
             player.angle = Math.atan2(e.y - player.y, e.x - player.x);
-            if (fireClock <= 0 || mobileFire) shoot();
+            if (touchMode ? mobileFire : fireClock <= 0) shoot();
           } else if (mobileFire && fireClock <= 0) shoot();
           for (let i = bullets.length - 1; i >= 0; i--) {
             const b = bullets[i];
@@ -1847,7 +2016,8 @@
           )
             e.preventDefault();
           if (key === "shift" || key === " ") doDash();
-          if (key === "enter" && (state === "menu" || state === "over"))
+          if (key === "enter" && state === "splash") showMenu();
+          else if (key === "enter" && (state === "menu" || state === "over"))
             start();
           if (key === "escape" && state === "playing") {
             state = "paused";
@@ -1860,6 +2030,12 @@
           "keyup",
           (e) => (keys[e.key.toLowerCase()] = false),
         );
+        window.addEventListener("blur", () => {
+          pointer.down = false;
+          mobileFire = false;
+          mobileFirePointer = null;
+          for (const key of Object.keys(keys)) keys[key] = false;
+        });
         document.querySelectorAll(".pad button").forEach((b) => {
           const k = {
             up: "arrowup",
@@ -1912,6 +2088,7 @@
             $("pauseOverlay").classList.remove("hidden");
           }
         });
+        $("splashEnter").onclick = showMenu;
         $("start").onclick = start;
         $("restart").onclick = start;
         $("backToMenu").onclick = () => {
@@ -1952,12 +2129,14 @@
         function updateHelp() {
           $("mobileHelp").hidden = !mobileQuery.matches;
           $("desktopHelp").hidden = mobileQuery.matches;
+          touchMode = mobileQuery.matches;
         }
         updateHelp();
         mobileQuery.addEventListener?.("change", updateHelp);
+        $("splash").addEventListener("pointerdown", showMenu);
         seedWorld();
         reset();
-        state = "menu";
+        state = "splash";
         requestAnimationFrame(loop);
       })();
     </script>
