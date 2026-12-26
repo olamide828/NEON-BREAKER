@@ -562,6 +562,90 @@
           700 9px "Space Mono",
           monospace;
       }
+      .shop-choice {
+        min-height: 94px;
+        position: relative;
+      }
+      .shop-choice small {
+        font-size: 8px;
+        line-height: 1.4;
+      }
+      .shop-choice .price {
+        display: block;
+        margin-top: 6px;
+        color: var(--yellow);
+        font:
+          700 9px "Space Mono",
+          monospace;
+      }
+      .shop-choice.equipped {
+        border-color: var(--yellow);
+        box-shadow:
+          inset 0 0 20px #ffe78116,
+          0 0 16px #ffe78124;
+      }
+      #shopLoadout .choice-card,
+      #shopItems .choice-card {
+        min-height: 92px;
+      }
+      .chapter-banner {
+        position: absolute;
+        top: 26%;
+        left: 50%;
+        transform: translate(-50%, -8px);
+        max-width: min(80%, 540px);
+        padding: 10px 16px;
+        border: 1px solid #a4efff55;
+        background: #07101de8;
+        color: #e8fbff;
+        text-align: center;
+        opacity: 0;
+        pointer-events: none;
+        transition:
+          opacity 0.35s,
+          transform 0.35s;
+      }
+      .chapter-banner.show {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+      .chapter-banner b {
+        display: block;
+        color: var(--cyan);
+        font:
+          700 10px "Space Mono",
+          monospace;
+        letter-spacing: 0.12em;
+      }
+      .chapter-banner span {
+        display: block;
+        margin-top: 4px;
+        color: #bbc9df;
+        font-size: 13px;
+      }
+      .active-tools {
+        position: absolute;
+        top: 112px;
+        right: 16px;
+        display: grid;
+        gap: 7px;
+        pointer-events: auto;
+      }
+      .active-tool {
+        width: 44px;
+        height: 44px;
+        border: 1px solid #ffe78199;
+        border-radius: 50%;
+        background: #201b30e8;
+        color: var(--yellow);
+        font:
+          700 12px "Space Mono",
+          monospace;
+        touch-action: manipulation;
+      }
+      .active-tool:disabled {
+        opacity: 0.42;
+      }
       .card-grid {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1193,6 +1277,11 @@
           width: 54px;
           height: 54px;
         }
+        .active-tools {
+          top: 62px;
+          right: max(14px, env(safe-area-inset-right));
+          grid-auto-flow: column;
+        }
       }
     </style>
   </head>
@@ -1216,7 +1305,7 @@
           </div>
         </div>
         <div class="bossbar" id="bossbar">
-          <small>THE WARDEN</small>
+          <small id="bossName">THE WARDEN</small>
           <div class="boss-track">
             <div class="boss-fill" id="bossFill"></div>
           </div>
@@ -1244,6 +1333,9 @@
           FIRE &nbsp;·&nbsp; SHIFT: DASH
         </div>
         <div class="combo" id="combo">COMBO ×2</div>
+        <div class="chapter-banner" id="chapterBanner">
+          <b id="chapterName"></b><span id="chapterStory"></span>
+        </div>
       </div>
       <div class="mobile-controls">
         <div
@@ -1270,6 +1362,26 @@
           Ⅱ
         </button>
       </div>
+      <div
+        class="active-tools"
+        id="activeTools"
+        aria-label="Equipped abilities"
+      >
+        <button
+          class="active-tool"
+          id="activeTool0"
+          aria-label="Activate gear slot one"
+        >
+          1
+        </button>
+        <button
+          class="active-tool"
+          id="activeTool1"
+          aria-label="Activate gear slot two"
+        >
+          2
+        </button>
+      </div>
       <section
         class="overlay"
         id="splash"
@@ -1292,7 +1404,7 @@
           <div class="splash-brand">ARENA ZERO // SYSTEM ONLINE</div>
           <h1 class="splash-title">NEON<br /><span>BREAKER</span></h1>
           <p class="splash-tagline">
-            ONE PILOT. ENDLESS WAVES. NO SECOND CHANCES.
+            FIVE REGIONS. FIVE WARDENS. ONE LAST CHANCE.
           </p>
           <button class="btn splash-enter" id="splashEnter">
             ENTER THE ARENA&nbsp; →
@@ -1304,11 +1416,11 @@
       </section>
       <section class="overlay hidden" id="menu">
         <div class="card">
-          <div class="kicker">ARCADE SURVIVAL · WAVE ASSAULT</div>
+          <div class="kicker">CAMPAIGN SURVIVAL · WARDEN HUNT</div>
           <h1>NEON<br /><span>BREAKER</span></h1>
           <p class="sub">
-            You’re the last fighter in Arena Zero. The gates open in seconds.
-            Survive the waves, wreck the Warden, and chase a new high score.
+            Choose a mission, prepare your loadout, and fight through a living
+            battlefield to take down each chapter’s Warden.
           </p>
           <div class="how" id="desktopHelp">
             <div>
@@ -1323,8 +1435,8 @@
               works if you stop aiming
             </div>
             <div>
-              Destroy drones for score. Every 5th wave: BOSS. Level-ups pause
-              for a pick.
+              Clear two enemy encounters, then defeat the Warden to unlock the
+              next chapter. Buy gear and activate your two field tools.
             </div>
           </div>
           <div class="how" id="mobileHelp" hidden>
@@ -1334,8 +1446,8 @@
             </div>
             <div>Tap <b>DASH</b> to escape danger · tap <b>Ⅱ</b> to pause.</div>
             <div>
-              Your best score saves on this device. Level-up choices pause the
-              fight.
+              Your best score and campaign progress save on this device. Use the
+              1 and 2 buttons to activate equipped field tools.
             </div>
           </div>
           <div class="row">
@@ -1345,7 +1457,9 @@
             ><span class="record">BEST SCORE<br /><b id="menuBest">0</b></span>
           </div>
           <div class="menu-tools">
-            <button class="btn ghost" id="openLoadout">LOADOUT</button>
+            <button class="btn ghost" id="openLevels">LEVELS</button>
+            <button class="btn ghost" id="openShop">SHOP</button>
+            <button class="btn ghost" id="openLoadout">PILOTS</button>
             <button class="btn ghost" id="openThemes">ARENA LOOK</button>
             <button class="btn ghost" id="openSettings">SETTINGS</button>
           </div>
@@ -1430,12 +1544,69 @@
           </button>
         </div>
       </section>
-      <section class="overlay hidden" id="levelUp">
+      <section
+        class="overlay hidden"
+        id="levelsPanel"
+        aria-label="Campaign levels"
+      >
         <div class="card">
-          <div class="kicker">WEAPON CORE EVOLVED</div>
-          <h1 style="font-size: 52px">PICK YOUR<br /><span>POWER-UP</span></h1>
-          <p class="sub">Choose one. Your build changes the whole fight.</p>
-          <div class="upgrade-list" id="upgrades"></div>
+          <div class="kicker">ARENA ZERO CAMPAIGN</div>
+          <h1 style="font-size: 48px">PICK YOUR<br /><span>MISSION</span></h1>
+          <p class="sub" id="campaignSummary">
+            Choose a chapter. Defeat its Warden to unlock the next story.
+          </p>
+          <div class="card-grid" id="levelChoices"></div>
+          <div class="row" style="margin-top: 14px">
+            <button class="btn" id="playLevel">DEPLOY TO LEVEL 1</button>
+            <button class="btn ghost" id="closeLevels">BACK</button>
+          </div>
+        </div>
+      </section>
+      <section class="overlay hidden" id="shopPanel" aria-label="Pre-run shop">
+        <div class="card">
+          <div class="kicker">
+            QUARTERMASTER · <span id="shopCredits">2,000</span> CREDITS
+          </div>
+          <h1 style="font-size: 48px">GEAR UP<br /><span>FOR WAR</span></h1>
+          <p class="sub">
+            Buy permanent gear, then choose two items to bring. Activate your
+            equipped tools during a run with 1 / 2 or the HUD buttons.
+          </p>
+          <div class="section-label">YOUR TWO PRE-RUN SLOTS</div>
+          <div class="card-grid" id="shopLoadout"></div>
+          <div class="section-label" style="margin-top: 16px">
+            WEAPONS &amp; FIELD GEAR
+          </div>
+          <div class="card-grid" id="shopItems"></div>
+          <button class="btn ghost panel-close" id="closeShop">
+            BACK TO MENU
+          </button>
+        </div>
+      </section>
+      <section
+        class="overlay hidden"
+        id="levelComplete"
+        aria-label="Level completed"
+      >
+        <div class="card">
+          <div class="kicker">WARDEN CORE SHATTERED</div>
+          <h1 style="font-size: 52px">CHAPTER<br /><span>COMPLETE</span></h1>
+          <p class="sub" id="levelCompleteText">The next region is opening.</p>
+          <div class="summary">
+            <div class="tile">
+              <small>LEVEL</small><b id="completeLevel">1</b>
+            </div>
+            <div class="tile">
+              <small>REWARD</small><b id="completeReward">0 CR</b>
+            </div>
+            <div class="tile">
+              <small>UNLOCKED</small><b id="unlockedLevel">2</b>
+            </div>
+          </div>
+          <div class="row">
+            <button class="btn" id="nextChapter">NEXT CHAPTER&nbsp; ▶</button>
+            <button class="btn ghost" id="completeMenu">CAMPAIGN MAP</button>
+          </div>
         </div>
       </section>
       <section class="overlay hidden" id="gameOver">
@@ -1533,7 +1704,7 @@
         const profileKey = "neon-breaker-profile-v1";
         const dayStamp = () => new Date().toISOString().slice(0, 10);
         const defaultProfile = () => ({
-          credits: 0,
+          credits: 2000,
           streak: 0,
           lastLoginClaim: "",
           day: dayStamp(),
@@ -1541,9 +1712,16 @@
           claims: {},
           ships: ["pulse"],
           themes: ["midnight"],
+          campaignLevel: 1,
+          selectedLevel: 1,
+          coreRank: 0,
           ship: "pulse",
           activePilot: "pulse",
           customPilots: [],
+          ownedGuns: ["pulse"],
+          equippedGun: "pulse",
+          ownedGear: ["medkit", "phase"],
+          equippedGear: ["medkit", "phase"],
           theme: "midnight",
           settings: {
             sound: true,
@@ -1553,9 +1731,11 @@
           },
         });
         let profile = defaultProfile();
+        let hasExistingProfile = false;
         try {
           const saved = JSON.parse(localStorage.getItem(profileKey) || "null");
           if (saved && typeof saved === "object") {
+            hasExistingProfile = true;
             profile = {
               ...profile,
               ...saved,
@@ -1583,6 +1763,32 @@
         )
           profile.themes = ["midnight"];
         if (!Array.isArray(profile.customPilots)) profile.customPilots = [];
+        if (!Array.isArray(profile.ownedGuns)) profile.ownedGuns = ["pulse"];
+        if (!profile.ownedGuns.includes("pulse"))
+          profile.ownedGuns.unshift("pulse");
+        if (!Array.isArray(profile.ownedGear))
+          profile.ownedGear = ["medkit", "phase"];
+        if (!Array.isArray(profile.equippedGear))
+          profile.equippedGear = ["medkit", "phase"];
+        profile.equippedGear = profile.equippedGear.slice(0, 2);
+        if (!Array.isArray(profile.unlockedLevels))
+          profile.unlockedLevels = [1];
+        if (!profile.unlockedLevels.includes(1))
+          profile.unlockedLevels.unshift(1);
+        profile.campaignLevel = Math.max(1, Number(profile.campaignLevel) || 1);
+        profile.coreRank = Math.max(0, Number(profile.coreRank) || 0);
+        profile.selectedLevel = Math.max(
+          1,
+          Number(profile.selectedLevel) || profile.campaignLevel,
+        );
+        if (!hasExistingProfile) profile.credits = 2000;
+        if (!profile.equippedGear.length)
+          profile.equippedGear = ["medkit", "phase"];
+        if (
+          !profile.equippedGun ||
+          !profile.ownedGuns.includes(profile.equippedGun)
+        )
+          profile.equippedGun = "pulse";
         if (!profile.activePilot) profile.activePilot = profile.ship || "pulse";
         const saveProfile = () => {
           try {
@@ -1674,6 +1880,182 @@
             colors: ["#65aa62", "#143e39", "#d0f0aa20", "#caff8750"],
           },
         };
+        const campaignChapters = [
+          {
+            name: "THE GREENING",
+            story: "A living valley is being drained by a Warden seed-core.",
+            scene: "grass",
+            arena: "wilds",
+            boss: "ROOTWARDEN",
+            pool: ["scout", "charger"],
+            objective: "Clear the infected scouts and break the Rootwarden.",
+          },
+          {
+            name: "DUST RUNNERS",
+            story: "Across the red dunes, raiders guard a stolen power relay.",
+            scene: "desert",
+            arena: "sundown",
+            boss: "DUNE REAPER",
+            pool: ["scout", "shooter", "charger"],
+            objective: "Survive the crossfire and reclaim the relay.",
+          },
+          {
+            name: "THE LAST THAW",
+            story: "The ice is cracking. Something beneath it has awakened.",
+            scene: "ice",
+            arena: "frostline",
+            boss: "GLACIER-9",
+            pool: ["charger", "shooter", "scout"],
+            objective:
+              "Outmaneuver frost-armored hunters and silence Glacier-9.",
+          },
+          {
+            name: "OVERGROWN SIGNAL",
+            story:
+              "A forgotten jungle temple is broadcasting the Warden signal.",
+            scene: "jungle",
+            arena: "overgrowth",
+            boss: "THE CANOPY",
+            pool: ["tank", "scout", "shooter"],
+            objective:
+              "Push through the temple guard and destroy the signal core.",
+          },
+          {
+            name: "ARENA ZERO",
+            story: "The signal leads home. The original Warden is waiting.",
+            scene: "neon",
+            arena: "midnight",
+            boss: "THE FIRST WARDEN",
+            pool: ["scout", "charger", "shooter", "tank"],
+            objective: "Defeat the First Warden and uncover the next route.",
+          },
+        ];
+        const campaignFor = (stage) => {
+          const chapterNumber = Math.max(1, Math.floor(Number(stage) || 1));
+          const base =
+            campaignChapters[(chapterNumber - 1) % campaignChapters.length];
+          const cycle = Math.floor(
+            (chapterNumber - 1) / campaignChapters.length,
+          );
+          if (!cycle) return base;
+          const boss = `${base.boss} MK-${cycle + 1}`;
+          return {
+            ...base,
+            name: `${base.name} · CYCLE ${cycle + 1}`,
+            story: `Cycle ${cycle + 1}: ${base.story} The Warden has rebuilt its defenses.`,
+            boss,
+            objective: `Survive the escalated assault and destroy ${boss}.`,
+          };
+        };
+        const gunCatalog = {
+          pulse: {
+            name: "PULSE CARBINE",
+            cost: 0,
+            desc: "Reliable single shots. A free all-rounder.",
+            weapon: "PULSE",
+            damage: 1,
+            rate: 0.16,
+            speed: 610,
+            multi: 1,
+            pierce: 0,
+          },
+          scatter: {
+            name: "STARFALL",
+            cost: 420,
+            desc: "Three close-range bolts in a sweeping spread.",
+            weapon: "NOVA",
+            damage: 1,
+            rate: 0.28,
+            speed: 560,
+            multi: 3,
+            pierce: 0,
+          },
+          rail: {
+            name: "LONGSHOT RAIL",
+            cost: 650,
+            desc: "Fast, heavy rounds that pierce one target.",
+            weapon: "RAIL",
+            damage: 2,
+            rate: 0.3,
+            speed: 790,
+            multi: 1,
+            pierce: 1,
+          },
+          tempest: {
+            name: "TEMPEST SMG",
+            cost: 900,
+            desc: "Rapid automatic fire with light damage.",
+            weapon: "TEMPEST",
+            damage: 0.8,
+            rate: 0.085,
+            speed: 570,
+            multi: 1,
+            pierce: 0,
+          },
+        };
+        const gearCatalog = {
+          medkit: {
+            name: "FIELD MEDKIT",
+            icon: "✚",
+            cost: 0,
+            desc: "Restore one hull charge. Free starter gear.",
+            cooldown: 22,
+            use: (p) => {
+              if (p.hp >= p.maxHp) return false;
+              p.hp = Math.min(p.maxHp, p.hp + 1);
+              return true;
+            },
+          },
+          phase: {
+            name: "PHASE DODGE",
+            icon: "◇",
+            cost: 0,
+            desc: "Become invulnerable for 2.5 seconds. Free starter gear.",
+            cooldown: 18,
+            use: () => {
+              invuln = Math.max(invuln, 2.5);
+              return true;
+            },
+          },
+          barrier: {
+            name: "BARRIER CELL",
+            icon: "⛨",
+            cost: 280,
+            desc: "Add one hit-blocking shield charge.",
+            cooldown: 24,
+            use: (p) => {
+              if (p.shield >= 3) return false;
+              p.shield++;
+              return true;
+            },
+          },
+          overdrive: {
+            name: "OVERDRIVE",
+            icon: "⚡",
+            cost: 360,
+            desc: "Fire 45% faster for 8 seconds.",
+            cooldown: 25,
+            use: (p) => {
+              p.overdrive = 8;
+              return true;
+            },
+          },
+          nova: {
+            name: "NOVA BOMB",
+            icon: "✹",
+            cost: 520,
+            desc: "Blast every hostile for 3 damage.",
+            cooldown: 32,
+            use: () => {
+              for (const enemy of [...enemies]) {
+                enemy.hp -= 3;
+                burst(enemy.x, enemy.y, "#ffe781", 10, 180);
+                if (enemy.hp <= 0) killEnemy(enemy);
+              }
+              return true;
+            },
+          },
+        };
         const missions = [
           {
             id: "kills",
@@ -1740,6 +2122,10 @@
             $("missionList").append(row);
           }
           renderChoices();
+          if ($("levelsPanel").classList.contains("hidden") === false)
+            renderCampaign();
+          if ($("shopPanel").classList.contains("hidden") === false)
+            renderShop();
         }
         function renderChoices() {
           const shipBox = $("loadoutChoices"),
@@ -1807,6 +2193,149 @@
             themeBox.append(button);
           }
         }
+        function renderCampaign() {
+          const box = $("levelChoices");
+          if (!box) return;
+          const unlocked = [...new Set([1, ...profile.unlockedLevels])].sort(
+            (a, b) => a - b,
+          );
+          if (!unlocked.includes(profile.selectedLevel))
+            profile.selectedLevel = profile.campaignLevel;
+          box.replaceChildren();
+          for (
+            let stage = 1;
+            stage <= Math.max(5, profile.campaignLevel + 1);
+            stage++
+          ) {
+            const chapter = campaignFor(stage);
+            const isUnlocked = unlocked.includes(stage);
+            const button = document.createElement("button");
+            button.className = `choice-card${profile.selectedLevel === stage ? " selected" : ""}`;
+            button.disabled = !isUnlocked;
+            const title = document.createElement("b");
+            title.textContent = `${String(stage).padStart(2, "0")} · ${chapter.name}`;
+            const desc = document.createElement("small");
+            desc.textContent = isUnlocked
+              ? `${chapter.story} ${chapter.objective}`
+              : "Locked · defeat the previous Warden to open this chapter";
+            button.append(title, desc);
+            button.onclick = () => {
+              if (!isUnlocked) return;
+              profile.selectedLevel = stage;
+              renderCampaign();
+              $("playLevel").textContent = `DEPLOY TO LEVEL ${stage}`;
+              saveProfile();
+            };
+            box.append(button);
+          }
+          $("campaignSummary").textContent =
+            `${profile.campaignLevel > 1 ? `Warden defeated: level ${profile.campaignLevel - 1}` : "First deployment ready"} · Next story unlocked: level ${profile.campaignLevel}.`;
+          $("playLevel").textContent =
+            `DEPLOY TO LEVEL ${profile.selectedLevel}`;
+        }
+        function renderShop() {
+          const slotBox = $("shopLoadout"),
+            itemBox = $("shopItems");
+          if (!slotBox || !itemBox) return;
+          $("shopCredits").textContent = profile.credits.toLocaleString();
+          slotBox.replaceChildren();
+          for (let slot = 0; slot < 2; slot++) {
+            const gearId = profile.equippedGear[slot];
+            const item = gearCatalog[gearId];
+            const button = document.createElement("button");
+            button.className = `choice-card shop-choice${item ? " equipped" : ""}`;
+            const title = document.createElement("b");
+            title.textContent = `SLOT ${slot + 1} · ${item ? `${item.icon} ${item.name}` : "EMPTY"}`;
+            const desc = document.createElement("small");
+            desc.textContent = item
+              ? item.desc
+              : "Select an owned gear item below.";
+            button.append(title, desc);
+            button.onclick = () => {
+              if (item) {
+                profile.equippedGear[slot] = null;
+                saveProfile();
+                renderShop();
+              }
+            };
+            slotBox.append(button);
+          }
+          itemBox.replaceChildren();
+          for (const [id, item] of Object.entries(gunCatalog)) {
+            const owned = profile.ownedGuns.includes(id);
+            const equipped = profile.equippedGun === id;
+            const button = document.createElement("button");
+            button.className = `choice-card shop-choice${equipped ? " equipped" : ""}`;
+            const title = document.createElement("b");
+            title.textContent = `${equipped ? "✓ " : ""}${item.name}`;
+            const desc = document.createElement("small");
+            desc.textContent = item.desc;
+            const price = document.createElement("span");
+            price.className = "price";
+            price.textContent = equipped
+              ? "EQUIPPED"
+              : owned
+                ? "EQUIP GUN"
+                : `${item.cost} CR · BUY`;
+            button.append(title, desc, price);
+            button.onclick = () => {
+              if (!owned) {
+                if (profile.credits < item.cost) {
+                  toast("NOT ENOUGH CREDITS");
+                  return;
+                }
+                profile.credits -= item.cost;
+                profile.ownedGuns.push(id);
+              }
+              profile.equippedGun = id;
+              saveProfile();
+            };
+            itemBox.append(button);
+          }
+          for (const [id, item] of Object.entries(gearCatalog)) {
+            const owned = profile.ownedGear.includes(id);
+            const equippedSlot = profile.equippedGear.indexOf(id);
+            const button = document.createElement("button");
+            button.className = `choice-card shop-choice${equippedSlot >= 0 ? " equipped" : ""}`;
+            const title = document.createElement("b");
+            title.textContent = `${item.icon} ${item.name}`;
+            const desc = document.createElement("small");
+            desc.textContent = item.desc;
+            const price = document.createElement("span");
+            price.className = "price";
+            price.textContent =
+              equippedSlot >= 0
+                ? `EQUIPPED · SLOT ${equippedSlot + 1}`
+                : owned
+                  ? "OWNED · EQUIP"
+                  : item.cost === 0
+                    ? "FREE STARTER GEAR"
+                    : `${item.cost} CR · BUY`;
+            button.append(title, desc, price);
+            button.onclick = () => {
+              if (!owned) {
+                if (profile.credits < item.cost) {
+                  toast("NOT ENOUGH CREDITS");
+                  return;
+                }
+                profile.credits -= item.cost;
+                profile.ownedGear.push(id);
+              }
+              if (equippedSlot >= 0) {
+                profile.equippedGear[equippedSlot] = null;
+              } else {
+                const freeSlot = profile.equippedGear.indexOf(null);
+                if (freeSlot >= 0) profile.equippedGear[freeSlot] = id;
+                else {
+                  profile.equippedGear[0] = profile.equippedGear[1];
+                  profile.equippedGear[1] = id;
+                }
+              }
+              saveProfile();
+            };
+            itemBox.append(button);
+          }
+        }
         function createCustomPilot() {
           const name = $("pilotName").value.trim().replace(/[<>]/g, "");
           if (!name) {
@@ -1847,6 +2376,9 @@
           score = 0,
           runCredits = 0,
           wave = 1,
+          campaignLevel = profile.selectedLevel,
+          runTheme = themeCatalog[profile.theme] || themeCatalog.midnight,
+          chapterEncounter = 1,
           waveRemaining = 0,
           chain = 0,
           bestChain = 0,
@@ -1855,12 +2387,12 @@
           comboClock = 0,
           level = 1,
           xp = 0,
-          pendingLevelUps = 0,
           nextXp = 8,
           fireClock = 0,
           dashCooldown = 0,
           invuln = 0,
           boss = null,
+          gearCooldowns = [0, 0],
           screenScale = 1,
           mobileFire = false,
           mobileFirePointer = null;
@@ -1938,6 +2470,7 @@
         resize();
         function newPlayer() {
           const ship = shipCatalog[profile.ship] || shipCatalog.pulse;
+          const gun = gunCatalog[profile.equippedGun] || gunCatalog.pulse;
           const pilot = profile.customPilots.find(
             (item) => item.id === profile.activePilot,
           );
@@ -1946,19 +2479,20 @@
             y: H * 0.72,
             r: 14,
             speed: 290 * ship.speed,
-            hp: 3 + ship.hp,
-            maxHp: 3 + ship.hp,
+            hp: 3 + ship.hp + Math.floor(profile.coreRank / 2),
+            maxHp: 3 + ship.hp + Math.floor(profile.coreRank / 2),
             angle: -Math.PI / 2,
-            damage: 1,
-            rate: 0.16 * ship.rate,
-            bulletSpeed: 610,
-            multi: 1,
-            pierce: 0,
+            damage: gun.damage + profile.coreRank * 0.15,
+            rate: gun.rate * ship.rate * Math.pow(0.985, profile.coreRank),
+            bulletSpeed: gun.speed,
+            multi: gun.multi,
+            pierce: gun.pierce,
             shield: 0,
             magnet: 0,
             rapid: 0,
             dash: 0,
-            weapon: "PULSE",
+            weapon: gun.weapon,
+            overdrive: 0,
             color: pilot?.color || "#72f7ff",
             skin: pilot?.skin || "#f2d2b8",
           };
@@ -1993,8 +2527,11 @@
           comboClock = 0;
           level = 1;
           xp = 0;
-          pendingLevelUps = 0;
           nextXp = 8;
+          campaignLevel = profile.selectedLevel;
+          chapterEncounter = 1;
+          wave = (campaignLevel - 1) * 3 + chapterEncounter;
+          gearCooldowns = [0, 0];
           fireClock = 0;
           dashCooldown = 0;
           invuln = 1.2;
@@ -2003,12 +2540,20 @@
           updateHud();
         }
         function start() {
+          if (
+            profile.selectedLevel !== 1 &&
+            !profile.unlockedLevels.includes(profile.selectedLevel)
+          ) {
+            profile.selectedLevel = profile.campaignLevel;
+            toast("DEFEAT THE PREVIOUS WARDEN TO UNLOCK THIS LEVEL");
+          }
           reset();
           state = "playing";
           hideOverlays();
           $("pauseTouch").style.display = "grid";
           beginWave();
-          toast("WAVE 1 INCOMING");
+          updateGearHud();
+          toast(`LEVEL ${campaignLevel} · DEPLOY`);
         }
         function showMenu() {
           if (state !== "splash") return;
@@ -2110,8 +2655,8 @@
             },
             boss: {
               r: 46,
-              hp: 90 + wave * 9,
-              speed: 48 + wave * 0.7,
+              hp: 115 + campaignLevel * 48,
+              speed: 48 + Math.min(campaignLevel, 12) * 0.65,
               color: "#ff266f",
               score: 2500,
               xp: 14,
@@ -2134,33 +2679,57 @@
             phase: Math.random() * TAU,
             fire: 1.3,
             hit: 0,
+            attackPhase: 0,
           };
           enemies.push(e);
           if (type === "boss") {
             boss = e;
+            $("bossName").textContent = campaignFor(campaignLevel).boss;
             $("bossbar").classList.add("show");
-            toast("THE WARDEN ENTERS");
+            toast(`${campaignFor(campaignLevel).boss} ENTERS`);
             sound(90, 0.5, "sawtooth", 0.08);
           }
         }
         function beginWave() {
+          wave = (campaignLevel - 1) * 3 + chapterEncounter;
           if (profile.progress.wave < wave) {
             profile.progress.wave = wave;
             saveProfile();
           }
-          waveClock = wave % 5 === 0 ? 0 : 0.7;
+          const chapter = campaignFor(campaignLevel);
+          runTheme = themeCatalog[chapter.arena] || themeCatalog.midnight;
+          waveClock = 0.9;
           spawnClock = 0.15;
-          waveRemaining = wave % 5 === 0 ? 0 : 5 + wave * 2;
-          if (wave % 5 === 0) {
+          waveRemaining =
+            chapterEncounter >= 3
+              ? 0
+              : 5 + Math.min(campaignLevel, 7) + chapterEncounter * 2;
+          $("chapterName").textContent =
+            `CHAPTER ${campaignLevel} · ${chapter.name}`;
+          $("chapterStory").textContent =
+            chapterEncounter === 1
+              ? chapter.story
+              : chapterEncounter === 2
+                ? `The perimeter is closing in. ${chapter.objective}`
+                : `FINAL ENCOUNTER · ${chapter.objective}`;
+          const banner = $("chapterBanner");
+          banner.classList.add("show");
+          clearTimeout(banner.timer);
+          banner.timer = setTimeout(
+            () => banner.classList.remove("show"),
+            3600,
+          );
+          if (chapterEncounter >= 3) {
+            toast(`${chapter.boss} · WARDEN ENCOUNTER`);
             spawnEnemy("boss");
             return;
           }
-          toast(`WAVE ${wave} · ${waveRemaining} HOSTILES`);
+          toast(`${chapter.name} · ENCOUNTER ${chapterEncounter}/3`);
           sound(220, 0.12, "triangle");
         }
         function shoot() {
           if (fireClock > 0) return;
-          fireClock = player.rate;
+          fireClock = player.rate * (player.overdrive > 0 ? 0.55 : 1);
           const a = player.angle;
           const n = player.multi;
           for (let i = 0; i < n; i++) {
@@ -2224,125 +2793,110 @@
           burst(player.x, player.y, "#71f7ff", 12, 180);
           sound(180, 0.12, "sawtooth", 0.045);
         }
-        const upgradePool = [
-          {
-            icon: "✦",
-            name: "DOUBLE TAP",
-            desc: "Fire two bolts per shot.",
-            apply: () => (player.multi = Math.min(5, player.multi + 1)),
-          },
-          {
-            icon: "⚡",
-            name: "HOT TRIGGER",
-            desc: "Fire 30% faster.",
-            apply: () => (player.rate = Math.max(0.065, player.rate * 0.7)),
-          },
-          {
-            icon: "☄",
-            name: "HEAVY PULSE",
-            desc: "Bullets deal +1 damage.",
-            apply: () => player.damage++,
-          },
-          {
-            icon: "♡",
-            name: "REPAIR KIT",
-            desc: "Restore one hull and increase max hull.",
-            apply: () => {
-              player.maxHp++;
-              player.hp = Math.min(player.maxHp, player.hp + 1);
-            },
-          },
-          {
-            icon: "⟿",
-            name: "PHASE ROUND",
-            desc: "Bolts pierce one extra enemy.",
-            apply: () => player.pierce++,
-          },
-          {
-            icon: "⬡",
-            name: "AFTERBURNER",
-            desc: "Move 15% faster.",
-            apply: () => (player.speed *= 1.15),
-          },
-          {
-            icon: "◉",
-            name: "SALVAGE MAGNET",
-            desc: "Pull XP shards from farther away.",
-            apply: () => (player.magnet += 130),
-          },
-          {
-            icon: "▰",
-            name: "NOVA CORE",
-            desc: "Change weapon; deal 2 damage and blast.",
-            apply: () => {
-              player.weapon = "NOVA";
-              player.damage += 0.5;
-            },
-          },
-          {
-            icon: "⌁",
-            name: "RAIL DRIVER",
-            desc: "Faster piercing shots.",
-            apply: () => {
-              player.weapon = "RAIL";
-              player.bulletSpeed += 150;
-              player.pierce++;
-            },
-          },
-          {
-            icon: "⛨",
-            name: "SHIELD CELL",
-            desc: "Gain one hit-blocking shield.",
-            apply: () => (player.shield = Math.min(3, player.shield + 1)),
-          },
-        ];
-        function levelUp() {
-          state = "upgrade";
-          pointer.down = false;
-          mobileFire = false;
-          const list = $("upgrades");
-          list.innerHTML = "";
-          const options = [...upgradePool]
-            .sort(() => Math.random() - 0.5)
-            .slice(0, 3);
-          for (const u of options) {
-            const b = document.createElement("button");
-            b.className = "upgrade";
-            b.innerHTML = `<span class="icon">${u.icon}</span><span><b>${u.name}</b><small>${u.desc}</small></span>`;
-            b.onclick = () => {
-              u.apply();
-              level++;
-              toast(`${u.name} ONLINE`);
-              sound(880, 0.18, "triangle");
-              updateHud();
-              if (pendingLevelUps > 0) {
-                pendingLevelUps--;
-                levelUp();
-              } else {
-                state = "playing";
-                $("levelUp").classList.add("hidden");
-              }
-            };
-            list.append(b);
+        function updateGearHud() {
+          for (let slot = 0; slot < 2; slot++) {
+            const button = $(`activeTool${slot}`);
+            const item = gearCatalog[profile.equippedGear[slot]];
+            const cooldown = gearCooldowns[slot] || 0;
+            button.disabled = !item || state !== "playing" || cooldown > 0;
+            button.textContent = item
+              ? cooldown > 0
+                ? `${slot + 1} ${Math.ceil(cooldown)}`
+                : `${slot + 1} ${item.icon}`
+              : `${slot + 1} ·`;
+            button.title = item
+              ? `${item.name}${cooldown > 0 ? ` · ${cooldown.toFixed(1)}s` : " · READY"}`
+              : "EMPTY SLOT · EQUIP GEAR IN THE SHOP";
+            button.setAttribute(
+              "aria-label",
+              item
+                ? `Activate ${item.name} in slot ${slot + 1}${cooldown > 0 ? `, ${Math.ceil(cooldown)} seconds remaining` : ""}`
+                : `Empty gear slot ${slot + 1}`,
+            );
           }
-          $("levelUp").classList.remove("hidden");
+        }
+        function activateGear(slot) {
+          if (state !== "playing") return;
+          const item = gearCatalog[profile.equippedGear[slot]];
+          if (!item || gearCooldowns[slot] > 0) return;
+          if (!item.use(player)) {
+            toast(
+              item.name === "FIELD MEDKIT"
+                ? "HULL ALREADY FULL"
+                : "CANNOT USE YET",
+            );
+            return;
+          }
+          gearCooldowns[slot] = item.cooldown;
+          toast(`${item.name} ACTIVATED`);
+          sound(640, 0.12, "triangle", 0.04);
+          updateHud();
         }
         function gainXp(n) {
           xp += n;
           while (xp >= nextXp) {
             xp -= nextXp;
             nextXp = Math.floor(nextXp * 1.34 + 3);
-            pendingLevelUps++;
+            level++;
+            player.damage += 0.12;
+            player.rate = Math.max(0.065, player.rate * 0.975);
+            if (level % 3 === 0) {
+              player.maxHp++;
+              player.hp = Math.min(player.maxHp, player.hp + 1);
+            }
+            toast(`CORE ${String(level).padStart(2, "0")} · WEAPON CALIBRATED`);
+            sound(720, 0.11, "triangle", 0.028);
           }
-          if (pendingLevelUps > 0 && state !== "upgrade") {
-            pendingLevelUps--;
-            levelUp();
-          }
+          updateHud();
+        }
+        function finishChapter() {
+          const cleared = campaignLevel;
+          const chapter = campaignFor(cleared);
+          const reward = 220 + cleared * 135;
+          const next = cleared + 1;
+          state = "complete";
+          pointer.down = false;
+          mobileFire = false;
+          mobileFirePointer = null;
+          padPointers.clear();
+          joystickPointer.id = null;
+          joystickMove.x = 0;
+          joystickMove.y = 0;
+          for (const direction of Object.keys(touchMove))
+            touchMove[direction] = false;
+          for (const key of Object.keys(keys)) keys[key] = false;
+          profile.credits += reward;
+          runCredits += reward;
+          profile.coreRank++;
+          profile.campaignLevel = Math.max(profile.campaignLevel, next);
+          if (!profile.unlockedLevels.includes(next))
+            profile.unlockedLevels.push(next);
+          profile.selectedLevel = profile.campaignLevel;
+          profile.progress.wave = Math.max(profile.progress.wave, cleared);
+          score += 1500 + cleared * 500;
+          profile.progress.score += 1500 + cleared * 500;
+          player.damage += 0.45;
+          player.rate = Math.max(0.065, player.rate * 0.9);
+          player.maxHp++;
+          player.hp = Math.min(player.maxHp, player.hp + 2);
+          player.shield = Math.min(3, player.shield + 1);
+          saveProfile();
+          updateHud();
+          $("completeLevel").textContent = cleared;
+          $("completeReward").textContent = `${reward.toLocaleString()} CR`;
+          $("unlockedLevel").textContent = next;
+          $("levelCompleteText").textContent =
+            `${chapter.story} The crew salvaged the core. Mastery rank ${profile.coreRank} is now active; your next Warden will be stronger, and your pilot deploys with better stats.`;
+          $("nextChapter").textContent = `NEXT CHAPTER ${next} →`;
+          $("pauseTouch").style.display = "none";
+          $("levelComplete").classList.remove("hidden");
+          sound(960, 0.35, "triangle", 0.06);
         }
         function killEnemy(e) {
           if (!enemies.includes(e)) return;
           const i = enemies.indexOf(e);
           enemies.splice(i, 1);
+          const killedBoss = e === boss;
           profile.progress.kills++;
           saveProfile();
           if (e === boss) {
@@ -2358,24 +2912,6 @@
             $("runCredits").textContent = runCredits;
             toast(`WARDEN DOWN · +${cacheReward} CR · CORE UPGRADED`);
             saveProfile();
-            for (let k = 0; k < 7; k++)
-              pickups.push({
-                x: e.x + (Math.random() - 0.5) * 80,
-                y: e.y + (Math.random() - 0.5) * 80,
-                r: 6,
-                xp: 2,
-                life: 12,
-                color: "#71f7ff",
-              });
-            for (let k = 0; k < 5; k++)
-              pickups.push({
-                x: e.x + (Math.random() - 0.5) * 110,
-                y: e.y + (Math.random() - 0.5) * 110,
-                r: 8,
-                credits: 5,
-                life: 14,
-                color: "#ffe781",
-              });
             burst(e.x, e.y, "#ff4c9b", 70, 400);
           } else {
             burst(
@@ -2407,6 +2943,7 @@
           addScore(e.score);
           gainXp(e.xp);
           sound(e.type === "tank" ? 180 : 330, 0.06, "sawtooth", 0.025);
+          if (killedBoss) finishChapter();
         }
         function hitPlayer(dmg = 1) {
           if (invuln > 0 || state !== "playing") return;
@@ -2476,7 +3013,7 @@
           $("loadout").textContent =
             `${String(level).padStart(2, "0")} · ${player.weapon}`;
           $("wave").innerHTML =
-            `WAVE <span>${String(wave).padStart(2, "0")}</span>`;
+            `CHAPTER ${campaignLevel}<span> · ${chapterEncounter}/3</span>`;
           $("healthText").textContent =
             `${Math.max(0, player.hp)} / ${player.maxHp}`;
           $("healthFill").style.width =
@@ -2488,10 +3025,14 @@
           if (boss)
             $("bossFill").style.width =
               `${Math.max(0, (boss.hp / boss.maxHp) * 100)}%`;
+          updateGearHud();
         }
         function update(dt) {
           if (state !== "playing") return;
           time += dt;
+          for (let slot = 0; slot < gearCooldowns.length; slot++)
+            gearCooldowns[slot] = Math.max(0, gearCooldowns[slot] - dt);
+          player.overdrive = Math.max(0, player.overdrive - dt);
           fireClock = Math.max(0, fireClock - dt);
           dashCooldown = Math.max(0, dashCooldown - dt);
           invuln = Math.max(0, invuln - dt);
@@ -2581,15 +3122,8 @@
           spawnClock -= dt;
           if (waveRemaining > 0 && spawnClock <= 0 && waveClock <= 0) {
             if (enemies.length < 26) {
-              const r = Math.random();
-              let type =
-                r < Math.min(0.15 + wave * 0.012, 0.32)
-                  ? "charger"
-                  : r < 0.28
-                    ? "shooter"
-                    : r < 0.39
-                      ? "tank"
-                      : "scout";
+              const pool = campaignFor(campaignLevel).pool;
+              const type = pool[Math.floor(Math.random() * pool.length)];
               spawnEnemy(type);
               waveRemaining--;
             }
@@ -2612,9 +3146,49 @@
               e.fire -= dt;
               if (e.fire <= 0) {
                 e.fire = Math.max(0.43, 1.05 - wave * 0.018);
-                for (let k = 0; k < 9; k++)
-                  enemyBullet(e, time * 0.9 + (k * TAU) / 9, 180 + wave * 4, 6);
-                enemyBullet(e, Math.atan2(dy, dx), 310, 8);
+                const attackPattern = (campaignLevel - 1) % 5;
+                const aimed = Math.atan2(dy, dx);
+                if (attackPattern === 0) {
+                  for (let k = 0; k < 8; k++)
+                    enemyBullet(
+                      e,
+                      time * 0.9 + (k * TAU) / 8,
+                      190 + wave * 3,
+                      6,
+                    );
+                  enemyBullet(e, aimed, 310, 8);
+                } else if (attackPattern === 1) {
+                  for (let k = -2; k <= 2; k++)
+                    enemyBullet(e, aimed + k * 0.19, 260 + wave * 3, 6);
+                } else if (attackPattern === 2) {
+                  for (let k = 0; k < 12; k++)
+                    enemyBullet(
+                      e,
+                      time * 1.4 + (k * TAU) / 12,
+                      210 + wave * 3,
+                      5,
+                    );
+                  enemyBullet(e, aimed, 330, 8);
+                } else if (attackPattern === 3) {
+                  for (let k = -1; k <= 1; k++)
+                    enemyBullet(e, aimed + k * 0.11, 300 + wave * 3, 8);
+                  for (let k = 0; k < 6; k++)
+                    enemyBullet(
+                      e,
+                      time * 0.65 + (k * TAU) / 6,
+                      180 + wave * 2,
+                      5,
+                    );
+                } else {
+                  for (let k = 0; k < 10; k++)
+                    enemyBullet(
+                      e,
+                      time * 1.8 + (k * TAU) / 10,
+                      240 + wave * 2,
+                      5,
+                    );
+                  enemyBullet(e, aimed, 350, 9);
+                }
                 sound(140, 0.08, "sawtooth", 0.04);
               }
             } else {
@@ -2683,6 +3257,7 @@
             if (p.life <= 0) particles.splice(i, 1);
           }
           if (
+            state === "playing" &&
             !boss &&
             enemies.length === 0 &&
             waveRemaining === 0 &&
@@ -2698,9 +3273,9 @@
               player.hp = Math.min(player.maxHp, player.hp + 1);
             $("runCredits").textContent = runCredits;
             toast(
-              `LEVEL ${clearedWave} CLEARED · +${waveReward} CR · +${clearedWave * 75} PTS`,
+              `ENCOUNTER ${chapterEncounter}/3 CLEARED · +${waveReward} CR`,
             );
-            wave++;
+            chapterEncounter++;
             saveProfile();
             beginWave();
             updateHud();
@@ -3022,7 +3597,10 @@
             );
             shake = Math.max(0, shake - 1.1);
           }
-          const theme = themeCatalog[profile.theme] || themeCatalog.midnight;
+          const theme =
+            state === "playing" || state === "paused"
+              ? runTheme
+              : themeCatalog[profile.theme] || themeCatalog.midnight;
           drawArena(theme);
           for (const p of pickups) {
             ctx.save();
@@ -3263,6 +3841,8 @@
           )
             e.preventDefault();
           if (key === "shift" || key === " ") doDash();
+          if (key === "1") activateGear(0);
+          if (key === "2") activateGear(1);
           if (key === "enter" && state === "splash") showMenu();
           else if (key === "enter" && (state === "menu" || state === "over"))
             start();
@@ -3417,6 +3997,32 @@
           $("themePanel").classList.add("hidden");
           panel.classList.toggle("hidden", !shouldOpen);
         };
+        const openMenuPanel = (panelId) => {
+          $("menu").classList.add("hidden");
+          hideOverlays();
+          $(panelId).classList.remove("hidden");
+          if (panelId === "levelsPanel") renderCampaign();
+          if (panelId === "shopPanel") renderShop();
+        };
+        const returnToMenu = (panelId) => {
+          $(panelId).classList.add("hidden");
+          $("menu").classList.remove("hidden");
+          state = "menu";
+        };
+        $("openLevels").onclick = () => openMenuPanel("levelsPanel");
+        $("openShop").onclick = () => openMenuPanel("shopPanel");
+        $("closeLevels").onclick = () => returnToMenu("levelsPanel");
+        $("closeShop").onclick = () => returnToMenu("shopPanel");
+        $("playLevel").onclick = () => start();
+        $("nextChapter").onclick = () => start();
+        $("completeMenu").onclick = () => {
+          $("levelComplete").classList.add("hidden");
+          state = "menu";
+          $("menu").classList.add("hidden");
+          openMenuPanel("levelsPanel");
+        };
+        $("activeTool0").onclick = () => activateGear(0);
+        $("activeTool1").onclick = () => activateGear(1);
         $("openLoadout").onclick = () => toggleSelectionPanel("loadoutPanel");
         $("openThemes").onclick = () => toggleSelectionPanel("themePanel");
         $("closeLoadout").onclick = () =>
