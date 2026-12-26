@@ -12,8 +12,8 @@
       name="apple-mobile-web-app-status-bar-style"
       content="black-translucent"
     />
-    <link rel="manifest" href="manifest.webmanifest?v=3" />
-    <link rel="icon" href="icon.svg?v=3" type="image/svg+xml" />
+    <link rel="manifest" href="manifest.webmanifest?v=4" />
+    <link rel="icon" href="icon.svg?v=4" type="image/svg+xml" />
     <meta name="apple-mobile-web-app-title" content="Neon Breaker" />
     <title>NEON BREAKER — Arena Zero</title>
     <style>
@@ -962,6 +962,99 @@
       .large-controls .dash-touch {
         transform: scale(1.12);
       }
+      .run-wallet {
+        position: absolute;
+        top: 18%;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 5px 10px;
+        border: 1px solid #ffe78155;
+        background: #100f1dcc;
+        color: var(--yellow);
+        font:
+          700 10px "Space Mono",
+          monospace;
+        text-shadow: 0 0 12px #ffe78188;
+        pointer-events: none;
+      }
+      .character-form {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin: 12px 0;
+      }
+      .character-form input {
+        min-width: 0;
+        flex: 1;
+        min-height: 44px;
+        padding: 0 10px;
+        border: 1px solid #71f7ff60;
+        background: #060a18;
+        color: var(--white);
+        font:
+          12px "Space Mono",
+          monospace;
+      }
+      .character-form input[type="color"] {
+        flex: 0 0 54px;
+        padding: 4px;
+      }
+      .panel-close {
+        margin-top: 14px;
+      }
+      @media (max-width: 700px), (pointer: coarse) {
+        .pad {
+          grid-template-columns: repeat(3, 66px);
+          grid-template-rows: repeat(2, 62px);
+          gap: 6px;
+          left: max(18px, env(safe-area-inset-left));
+          bottom: max(52px, env(safe-area-inset-bottom));
+        }
+        .pad button {
+          min-width: 64px;
+          min-height: 62px;
+          font-size: 23px;
+        }
+        .pause-touch {
+          width: 48px;
+          height: 48px;
+          font-size: 16px;
+        }
+        .fire-touch {
+          width: 92px;
+          height: 92px;
+          right: max(20px, env(safe-area-inset-right));
+          bottom: max(54px, env(safe-area-inset-bottom));
+          font-size: 12px;
+        }
+        .dash-touch {
+          width: 72px;
+          height: 72px;
+          right: 128px;
+          bottom: max(64px, env(safe-area-inset-bottom));
+          font-size: 11px;
+        }
+        .large-controls .pad {
+          grid-template-columns: repeat(3, 74px);
+          grid-template-rows: repeat(2, 70px);
+        }
+        .large-controls .pad button {
+          min-width: 72px;
+          min-height: 70px;
+        }
+        .large-controls .fire-touch {
+          width: 104px;
+          height: 104px;
+        }
+        .large-controls .dash-touch {
+          width: 84px;
+          height: 84px;
+          right: 142px;
+        }
+        .run-wallet {
+          top: 24%;
+        }
+      }
     </style>
   </head>
   <body>
@@ -988,6 +1081,9 @@
           <div class="boss-track">
             <div class="boss-fill" id="bossFill"></div>
           </div>
+        </div>
+        <div class="run-wallet" id="runWallet">
+          ◈ <span id="runCredits">0</span> CR
         </div>
         <div class="xp-panel">
           <div>
@@ -1126,16 +1222,61 @@
             </div>
             <div id="missionList"></div>
           </div>
-          <div class="selection-panel" id="loadoutPanel" hidden>
-            <div class="section-label">
-              CHOOSE YOUR STARTING SHIP · UNLOCK WITH CREDITS
-            </div>
-            <div class="card-grid" id="loadoutChoices"></div>
+        </div>
+      </section>
+      <section
+        class="overlay hidden"
+        id="loadoutPanel"
+        aria-label="Pilot hangar"
+      >
+        <div class="card">
+          <div class="kicker">PILOT HANGAR</div>
+          <h1 style="font-size: 48px">PICK YOUR<br /><span>FIGHTER</span></h1>
+          <p class="sub">
+            Choose a specialist or create a pilot of your own. Unlocks are saved
+            on this device.
+          </p>
+          <div class="card-grid" id="loadoutChoices"></div>
+          <div class="section-label" style="margin-top: 16px">
+            CREATE A CUSTOM PILOT
           </div>
-          <div class="selection-panel" id="themePanel" hidden>
-            <div class="section-label">CHOOSE ARENA BACKGROUND</div>
-            <div class="card-grid" id="themeChoices"></div>
+          <div class="character-form">
+            <input
+              id="pilotName"
+              maxlength="14"
+              placeholder="Pilot callsign"
+              aria-label="Pilot callsign"
+            />
+            <input
+              id="pilotColor"
+              type="color"
+              value="#71f7ff"
+              aria-label="Pilot color"
+            />
+            <button class="btn" id="createPilot">CREATE</button>
           </div>
+          <button class="btn ghost panel-close" id="closeLoadout">
+            BACK TO MENU
+          </button>
+        </div>
+      </section>
+      <section
+        class="overlay hidden"
+        id="themePanel"
+        aria-label="Arena selection"
+      >
+        <div class="card">
+          <div class="kicker">ARENA ARCHIVE</div>
+          <h1 style="font-size: 48px">
+            CHOOSE YOUR<br /><span>BATTLEFIELD</span>
+          </h1>
+          <p class="sub">
+            Each arena changes the colors and atmosphere of every run.
+          </p>
+          <div class="card-grid" id="themeChoices"></div>
+          <button class="btn ghost panel-close" id="closeThemes">
+            BACK TO MENU
+          </button>
         </div>
       </section>
       <section class="overlay hidden" id="levelUp">
@@ -1236,6 +1377,8 @@
           ships: ["pulse"],
           themes: ["midnight"],
           ship: "pulse",
+          activePilot: "pulse",
+          customPilots: [],
           theme: "midnight",
           settings: { sound: true, vibration: false, largeControls: true },
         });
@@ -1269,6 +1412,8 @@
           !profile.themes.includes("midnight")
         )
           profile.themes = ["midnight"];
+        if (!Array.isArray(profile.customPilots)) profile.customPilots = [];
+        if (!profile.activePilot) profile.activePilot = profile.ship || "pulse";
         const saveProfile = () => {
           try {
             localStorage.setItem(profileKey, JSON.stringify(profile));
@@ -1402,8 +1547,9 @@
           for (const [id, item] of Object.entries(shipCatalog)) {
             const owned = profile.ships.includes(id),
               button = document.createElement("button");
-            button.className = `choice-card${profile.ship === id ? " selected" : ""}`;
-            button.innerHTML = `<b>${item.name}${profile.ship === id ? " · ON" : ""}</b><small>${owned ? item.desc : `${item.cost} credits · ${item.desc}`}</small>`;
+            const selected = profile.activePilot === id;
+            button.className = `choice-card${selected ? " selected" : ""}`;
+            button.innerHTML = `<b>${item.name}${selected ? " · ACTIVE" : ""}</b><small>${owned ? item.desc : `${item.cost} credits · ${item.desc}`}</small>`;
             button.onclick = () => {
               if (!owned) {
                 if (profile.credits < item.cost) {
@@ -1414,6 +1560,25 @@
                 profile.ships.push(id);
               }
               profile.ship = id;
+              profile.activePilot = id;
+              saveProfile();
+            };
+            shipBox.append(button);
+          }
+          for (const pilot of profile.customPilots) {
+            const button = document.createElement("button");
+            const selected = profile.activePilot === pilot.id;
+            button.className = `choice-card${selected ? " selected" : ""}`;
+            const swatch = document.createElement("i");
+            swatch.className = "theme-swatch";
+            swatch.style.background = pilot.color;
+            const title = document.createElement("b");
+            title.textContent = `${pilot.name}${selected ? " · ACTIVE" : ""}`;
+            const detail = document.createElement("small");
+            detail.textContent = "Custom pilot · cosmetic";
+            button.append(swatch, title, detail);
+            button.onclick = () => {
+              profile.activePilot = pilot.id;
               saveProfile();
             };
             shipBox.append(button);
@@ -1440,6 +1605,28 @@
             themeBox.append(button);
           }
         }
+        function createCustomPilot() {
+          const name = $("pilotName").value.trim().replace(/[<>]/g, "");
+          if (!name) {
+            toast("ENTER A CALLSIGN FIRST");
+            $("pilotName").focus();
+            return;
+          }
+          if (profile.customPilots.length >= 8) {
+            toast("HANGAR FULL · 8 PILOTS MAX");
+            return;
+          }
+          const pilot = {
+            id: `pilot-${Date.now()}`,
+            name,
+            color: $("pilotColor").value || "#71f7ff",
+          };
+          profile.customPilots.push(pilot);
+          profile.activePilot = pilot.id;
+          saveProfile();
+          $("pilotName").value = "";
+          toast(`${name.toUpperCase()} READY`);
+        }
         renderProfile();
         let state = "splash",
           last = 0,
@@ -1455,6 +1642,7 @@
           pickups = [],
           particles = [],
           score = 0,
+          runCredits = 0,
           wave = 1,
           waveRemaining = 0,
           chain = 0,
@@ -1464,6 +1652,7 @@
           comboClock = 0,
           level = 1,
           xp = 0,
+          pendingLevelUps = 0,
           nextXp = 8,
           fireClock = 0,
           dashCooldown = 0,
@@ -1546,6 +1735,9 @@
         resize();
         function newPlayer() {
           const ship = shipCatalog[profile.ship] || shipCatalog.pulse;
+          const pilot = profile.customPilots.find(
+            (item) => item.id === profile.activePilot,
+          );
           return {
             x: W / 2,
             y: H * 0.72,
@@ -1564,7 +1756,7 @@
             rapid: 0,
             dash: 0,
             weapon: "PULSE",
-            color: "#72f7ff",
+            color: pilot?.color || "#72f7ff",
           };
         }
         function reset() {
@@ -1575,6 +1767,8 @@
           pickups = [];
           particles = [];
           score = 0;
+          runCredits = 0;
+          $("runCredits").textContent = "0";
           wave = 1;
           waveRemaining = 0;
           chain = 0;
@@ -1584,6 +1778,7 @@
           comboClock = 0;
           level = 1;
           xp = 0;
+          pendingLevelUps = 0;
           nextXp = 8;
           fireClock = 0;
           dashCooldown = 0;
@@ -1700,8 +1895,8 @@
             },
             boss: {
               r: 40,
-              hp: 90 + wave * 12,
-              speed: 54 + wave,
+              hp: 90 + wave * 9,
+              speed: 48 + wave * 0.7,
               color: "#ff266f",
               score: 2500,
               xp: 14,
@@ -1900,14 +2095,15 @@
             b.onclick = () => {
               u.apply();
               level++;
-              nextXp = Math.floor(nextXp * 1.34 + 3);
-              state = "playing";
-              $("levelUp").classList.add("hidden");
               toast(`${u.name} ONLINE`);
               sound(880, 0.18, "triangle");
-              if (xp >= nextXp) {
-                xp -= nextXp;
+              updateHud();
+              if (pendingLevelUps > 0) {
+                pendingLevelUps--;
                 levelUp();
+              } else {
+                state = "playing";
+                $("levelUp").classList.add("hidden");
               }
             };
             list.append(b);
@@ -1916,8 +2112,13 @@
         }
         function gainXp(n) {
           xp += n;
-          if (xp >= nextXp) {
+          while (xp >= nextXp) {
             xp -= nextXp;
+            nextXp = Math.floor(nextXp * 1.34 + 3);
+            pendingLevelUps++;
+          }
+          if (pendingLevelUps > 0 && state !== "upgrade") {
+            pendingLevelUps--;
             levelUp();
           }
         }
@@ -1931,7 +2132,15 @@
             boss = null;
             $("bossbar").classList.remove("show");
             score += 1000;
-            toast("WARDEN DESTROYED · +1000");
+            const cacheReward = 30 + wave * 2;
+            profile.credits += cacheReward;
+            runCredits += cacheReward;
+            player.damage += 0.35;
+            player.maxHp += 1;
+            player.hp = Math.min(player.maxHp, player.hp + 2);
+            $("runCredits").textContent = runCredits;
+            toast(`WARDEN DOWN · +${cacheReward} CR · CORE UPGRADED`);
+            saveProfile();
             for (let k = 0; k < 7; k++)
               pickups.push({
                 x: e.x + (Math.random() - 0.5) * 80,
@@ -1939,6 +2148,15 @@
                 r: 6,
                 xp: 2,
                 life: 12,
+                color: "#71f7ff",
+              });
+            for (let k = 0; k < 5; k++)
+              pickups.push({
+                x: e.x + (Math.random() - 0.5) * 110,
+                y: e.y + (Math.random() - 0.5) * 110,
+                r: 8,
+                credits: 5,
+                life: 14,
                 color: "#ffe781",
               });
             burst(e.x, e.y, "#ff4c9b", 70, 400);
@@ -1950,7 +2168,7 @@
               e.type === "tank" ? 24 : 12,
               e.type === "tank" ? 230 : 170,
             );
-            if (Math.random() < 0.28)
+            if (Math.random() < 0.3)
               pickups.push({
                 x: e.x,
                 y: e.y,
@@ -1958,6 +2176,15 @@
                 xp: e.xp,
                 life: 10,
                 color: "#71f7ff",
+              });
+            if (Math.random() < 0.24)
+              pickups.push({
+                x: e.x + (Math.random() - 0.5) * 8,
+                y: e.y + (Math.random() - 0.5) * 8,
+                r: 8,
+                credits: 3 + ((Math.random() * 5) | 0),
+                life: 13,
+                color: "#ffe781",
               });
           }
           addScore(e.score);
@@ -2012,9 +2239,10 @@
             "The gates will open again. Your next run starts right here.";
           const runReward = Math.max(5, Math.floor(score / 300) + wave * 2);
           profile.credits += runReward;
+          runCredits += runReward;
           saveProfile();
           $("endText").textContent =
-            `Run rewards: ${runReward} credits. Collect daily rewards and unlock new ships and arenas.`;
+            `Run rewards: ${runReward} credits, plus ${runCredits - runReward} collected in the arena. Your Warden core upgrades and custom pilots stay in your hangar.`;
           $("finalScore").textContent = score.toLocaleString();
           $("finalWave").textContent = wave;
           $("finalChain").textContent = bestChain;
@@ -2039,6 +2267,7 @@
           $("levelHud").textContent = String(level).padStart(2, "0");
           $("xpText").textContent = `${xp} / ${nextXp} XP`;
           $("xpFill").style.width = `${Math.min(100, (xp / nextXp) * 100)}%`;
+          $("runCredits").textContent = runCredits;
           if (boss)
             $("bossFill").style.width =
               `${Math.max(0, (boss.hp / boss.maxHp) * 100)}%`;
@@ -2211,7 +2440,14 @@
             }
             if (d < player.r + p.r + 4) {
               pickups.splice(i, 1);
-              gainXp(p.xp);
+              if (p.credits) {
+                profile.credits += p.credits;
+                runCredits += p.credits;
+                saveProfile();
+                toast(`+${p.credits} CREDITS`);
+              } else {
+                gainXp(p.xp);
+              }
               score += 25;
               updateHud();
               sound(760, 0.05, "sine", 0.025);
@@ -2232,7 +2468,20 @@
             waveRemaining === 0 &&
             waveClock <= 0
           ) {
+            const clearedWave = wave;
+            const waveReward = 10 + clearedWave * 2;
+            profile.credits += waveReward;
+            runCredits += waveReward;
+            score += clearedWave * 75;
+            profile.progress.score += clearedWave * 75;
+            if (clearedWave % 3 === 0)
+              player.hp = Math.min(player.maxHp, player.hp + 1);
+            $("runCredits").textContent = runCredits;
+            toast(
+              `LEVEL ${clearedWave} CLEARED · +${waveReward} CR · +${clearedWave * 75} PTS`,
+            );
             wave++;
+            saveProfile();
             beginWave();
             updateHud();
           }
@@ -2304,12 +2553,21 @@
             ctx.shadowBlur = 18;
             ctx.fillStyle = p.color;
             ctx.beginPath();
-            ctx.moveTo(0, -p.r);
-            ctx.lineTo(p.r, 0);
-            ctx.lineTo(0, p.r);
-            ctx.lineTo(-p.r, 0);
+            const shardSize = p.credits ? p.r * 1.25 : p.r;
+            ctx.moveTo(0, -shardSize);
+            ctx.lineTo(shardSize, 0);
+            ctx.lineTo(0, shardSize);
+            ctx.lineTo(-shardSize, 0);
             ctx.closePath();
             ctx.fill();
+            if (p.credits) {
+              ctx.rotate(-time * 3);
+              ctx.fillStyle = "#352500";
+              ctx.font = "bold 10px 'Space Mono', monospace";
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.fillText("¢", 0, 0);
+            }
             ctx.restore();
           }
           for (const b of bullets) {
@@ -2565,13 +2823,18 @@
         });
         const toggleSelectionPanel = (panelId) => {
           const panel = $(panelId);
-          const shouldOpen = panel.hidden;
-          $("loadoutPanel").hidden = true;
-          $("themePanel").hidden = true;
-          panel.hidden = !shouldOpen;
+          const shouldOpen = panel.classList.contains("hidden");
+          $("loadoutPanel").classList.add("hidden");
+          $("themePanel").classList.add("hidden");
+          panel.classList.toggle("hidden", !shouldOpen);
         };
         $("openLoadout").onclick = () => toggleSelectionPanel("loadoutPanel");
         $("openThemes").onclick = () => toggleSelectionPanel("themePanel");
+        $("closeLoadout").onclick = () =>
+          $("loadoutPanel").classList.add("hidden");
+        $("closeThemes").onclick = () =>
+          $("themePanel").classList.add("hidden");
+        $("createPilot").onclick = createCustomPilot;
         $("openSettings").onclick = () => {
           $("settingsOverlay").classList.remove("hidden");
         };
