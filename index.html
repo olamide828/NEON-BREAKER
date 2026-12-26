@@ -12,8 +12,9 @@
       name="apple-mobile-web-app-status-bar-style"
       content="black-translucent"
     />
-    <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="manifest.webmanifest?v=3" />
+    <link rel="icon" href="icon.svg?v=3" type="image/svg+xml" />
+    <meta name="apple-mobile-web-app-title" content="Neon Breaker" />
     <title>NEON BREAKER — Arena Zero</title>
     <style>
       @import url("https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap");
@@ -26,6 +27,9 @@
       }
       * {
         box-sizing: border-box;
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
       }
       [hidden] {
         display: none !important;
@@ -433,6 +437,17 @@
           10px "Space Mono",
           monospace;
       }
+      button,
+      [role="button"] {
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
+      }
+      input,
+      textarea,
+      select {
+        -webkit-user-select: text;
+        user-select: text;
+      }
       .btn {
         min-height: 48px;
         padding: 0 22px;
@@ -475,6 +490,125 @@
         font:
           9px "Space Mono",
           monospace;
+      }
+      .menu-tools {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 14px 0;
+      }
+      .menu-tools .btn {
+        min-height: 46px;
+        font-size: 13px;
+        padding: 0 14px;
+      }
+      .profile-strip,
+      .daily-card,
+      .selection-panel {
+        margin: 12px 0;
+        padding: 12px;
+        border: 1px solid #ffffff20;
+        background: #ffffff08;
+      }
+      .profile-strip {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        align-items: center;
+        color: #aebdd5;
+        font:
+          9px "Space Mono",
+          monospace;
+      }
+      .currency {
+        color: var(--yellow);
+        font-weight: 700;
+      }
+      .section-label {
+        margin-bottom: 8px;
+        color: var(--cyan);
+        font:
+          9px "Space Mono",
+          monospace;
+        letter-spacing: 0.14em;
+      }
+      .daily-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 7px 0;
+        border-top: 1px solid #ffffff12;
+        color: #dce6f5;
+        font-size: 13px;
+      }
+      .daily-row small {
+        display: block;
+        margin-top: 2px;
+        color: #91a2c3;
+        font:
+          8px "Space Mono",
+          monospace;
+      }
+      .daily-row button {
+        flex: 0 0 auto;
+        min-height: 36px;
+        padding: 0 10px;
+        border: 1px solid #71f7ff60;
+        color: var(--cyan);
+        background: #71f7ff12;
+        font:
+          700 9px "Space Mono",
+          monospace;
+      }
+      .card-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 7px;
+      }
+      .choice-card {
+        min-height: 76px;
+        padding: 8px;
+        border: 1px solid #ffffff25;
+        background: #ffffff08;
+        color: var(--white);
+        text-align: left;
+        cursor: pointer;
+      }
+      .choice-card.selected {
+        border-color: var(--cyan);
+        box-shadow: inset 0 0 18px #71f7ff15;
+      }
+      .choice-card b {
+        display: block;
+        font-size: 12px;
+      }
+      .choice-card small {
+        display: block;
+        margin-top: 4px;
+        color: #9fb0cd;
+        font:
+          8px "Space Mono",
+          monospace;
+      }
+      .theme-swatch {
+        display: block;
+        height: 13px;
+        margin-bottom: 6px;
+        border: 1px solid #ffffff30;
+      }
+      .settings-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        min-height: 48px;
+        border-bottom: 1px solid #ffffff18;
+        color: #dce6f5;
+      }
+      .settings-row input {
+        width: 22px;
+        height: 22px;
+        accent-color: #71f7ff;
       }
       .upgrade-list {
         display: grid;
@@ -646,6 +780,17 @@
         .card {
           padding: 22px;
         }
+        .menu-tools {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .menu-tools .btn {
+          padding: 0 8px;
+          font-size: 11px;
+        }
+        .card-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
       }
       .pad {
         grid-template-columns: repeat(3, 52px);
@@ -772,6 +917,41 @@
         }
         .hint {
           bottom: 12px;
+        }
+        .pad {
+          grid-template-columns: repeat(3, 58px);
+          grid-template-rows: repeat(2, 52px);
+          bottom: 8px;
+        }
+        .pad button {
+          min-width: 52px;
+          min-height: 48px;
+        }
+        .fire-touch {
+          width: 70px;
+          height: 70px;
+          bottom: 12px;
+          right: 14px;
+        }
+        .dash-touch {
+          width: 56px;
+          height: 56px;
+          bottom: 19px;
+          right: 96px;
+        }
+        .overlay {
+          padding: 6px;
+        }
+        .card {
+          max-height: 96dvh;
+          padding: 14px 18px;
+        }
+        .sub {
+          margin: 10px 0;
+        }
+        .how {
+          margin: 10px 0;
+          gap: 5px;
         }
       }
     </style>
@@ -914,6 +1094,31 @@
               INSTALL GAME</button
             ><span class="record">BEST SCORE<br /><b id="menuBest">0</b></span>
           </div>
+          <div class="menu-tools">
+            <button class="btn ghost" id="openLoadout">LOADOUT</button>
+            <button class="btn ghost" id="openThemes">ARENA LOOK</button>
+            <button class="btn ghost" id="openSettings">SETTINGS</button>
+          </div>
+          <div class="profile-strip">
+            <span>PILOT REWARDS · <b class="currency" id="credits">0</b> CREDITS</span>
+            <span>LOGIN STREAK · <b id="streak">0</b> DAYS</span>
+          </div>
+          <div class="daily-card">
+            <div class="section-label">DAILY DROP &amp; MISSIONS</div>
+            <div class="daily-row">
+              <span>Daily login bonus<small id="dailyStatus">Claim once per day</small></span>
+              <button id="claimDaily">CLAIM</button>
+            </div>
+            <div id="missionList"></div>
+          </div>
+          <div class="selection-panel" id="loadoutPanel" hidden>
+            <div class="section-label">CHOOSE YOUR STARTING SHIP · UNLOCK WITH CREDITS</div>
+            <div class="card-grid" id="loadoutChoices"></div>
+          </div>
+          <div class="selection-panel" id="themePanel" hidden>
+            <div class="section-label">CHOOSE ARENA BACKGROUND</div>
+            <div class="card-grid" id="themeChoices"></div>
+          </div>
         </div>
       </section>
       <section class="overlay hidden" id="levelUp">
@@ -959,6 +1164,18 @@
           </div>
         </div>
       </section>
+      <section class="overlay hidden" id="settingsOverlay" aria-label="Game settings">
+        <div class="card">
+          <div class="kicker">PILOT PREFERENCES</div>
+          <h1 style="font-size: 58px">GAME<br /><span>SETTINGS</span></h1>
+          <label class="settings-row">Sound effects <input type="checkbox" id="soundSetting" checked /></label>
+          <label class="settings-row">Vibration on mobile <input type="checkbox" id="vibrationSetting" /></label>
+          <label class="settings-row">Large touch controls <input type="checkbox" id="largeControlsSetting" checked /></label>
+          <div class="row" style="margin-top: 16px">
+            <button class="btn" id="closeSettings">DONE</button>
+          </div>
+        </div>
+      </section>
     </main>
     <script>
       (() => {
@@ -979,6 +1196,125 @@
           best = Number(localStorage.getItem(saveKey)) || 0;
         } catch {}
         $("menuBest").textContent = best.toLocaleString();
+        const profileKey = "neon-breaker-profile-v1";
+        const dayStamp = () => new Date().toISOString().slice(0, 10);
+        const defaultProfile = () => ({
+          credits: 0,
+          streak: 0,
+          lastLoginClaim: "",
+          day: dayStamp(),
+          progress: { kills: 0, score: 0, wave: 0 },
+          claims: {},
+          ships: ["pulse"],
+          themes: ["midnight"],
+          ship: "pulse",
+          theme: "midnight",
+          settings: { sound: true, vibration: false, largeControls: true },
+        });
+        let profile = defaultProfile();
+        try {
+          const saved = JSON.parse(localStorage.getItem(profileKey) || "null");
+          if (saved && typeof saved === "object") {
+            profile = { ...profile, ...saved, settings: { ...profile.settings, ...saved.settings } };
+          }
+        } catch {}
+        if (profile.day !== dayStamp()) {
+          profile.day = dayStamp();
+          profile.progress = { kills: 0, score: 0, wave: 0 };
+          profile.claims = {};
+        }
+        if (!Array.isArray(profile.ships) || !profile.ships.includes("pulse")) profile.ships = ["pulse"];
+        const saveProfile = () => {
+          try { localStorage.setItem(profileKey, JSON.stringify(profile)); } catch {}
+          renderProfile();
+        };
+        const shipCatalog = {
+          pulse: { name: "PULSE", cost: 0, desc: "Balanced starter ship", speed: 1, hp: 0, rate: 1 },
+          bulwark: { name: "BULWARK", cost: 100, desc: "+1 hull · slower", speed: 0.9, hp: 1, rate: 1 },
+          striker: { name: "STRIKER", cost: 150, desc: "Faster fire · quicker", speed: 1.12, hp: 0, rate: 0.82 },
+        };
+        const themeCatalog = {
+          midnight: { name: "MIDNIGHT", cost: 0, desc: "Classic arena", colors: ["#0d1430", "#080a19", "#4059871b", "#6ef6ff18"] },
+          aurora: { name: "AURORA", cost: 60, desc: "Cool blue glow", colors: ["#092b3a", "#081323", "#37c9d41b", "#5fffff24"] },
+          ember: { name: "EMBER", cost: 90, desc: "Warm red skies", colors: ["#351522", "#100b1a", "#ff77551d", "#ff92501c"] },
+          void: { name: "VOID", cost: 130, desc: "Deep violet", colors: ["#21133c", "#080a19", "#a378ff20", "#d783ff20"] },
+        };
+        const missions = [
+          { id: "kills", title: "Clear 20 hostiles", target: 20, reward: 35, value: () => profile.progress.kills },
+          { id: "score", title: "Earn 2,000 score", target: 2000, reward: 40, value: () => profile.progress.score },
+          { id: "wave", title: "Reach wave 5", target: 5, reward: 55, value: () => profile.progress.wave },
+        ];
+        function renderProfile() {
+          if (!$ ("credits")) return;
+          $("credits").textContent = profile.credits;
+          $("streak").textContent = profile.streak;
+          const alreadyClaimed = profile.lastLoginClaim === dayStamp();
+          $("claimDaily").textContent = alreadyClaimed ? "CLAIMED" : "CLAIM";
+          $("claimDaily").disabled = alreadyClaimed;
+          $("dailyStatus").textContent = alreadyClaimed ? "Come back tomorrow for another drop" : `Today’s drop · ${20 + Math.min(profile.streak, 7) * 5} credits`;
+          $("missionList").replaceChildren();
+          for (const mission of missions) {
+            const value = Math.min(mission.target, mission.value());
+            const row = document.createElement("div");
+            row.className = "daily-row";
+            const text = document.createElement("span");
+            text.textContent = mission.title;
+            const detail = document.createElement("small");
+            detail.textContent = `${value.toLocaleString()} / ${mission.target.toLocaleString()} · ${mission.reward} credits`;
+            text.append(detail);
+            const claim = document.createElement("button");
+            claim.textContent = profile.claims[mission.id] ? "CLAIMED" : value >= mission.target ? "CLAIM" : "IN PROGRESS";
+            claim.disabled = !!profile.claims[mission.id] || value < mission.target;
+            claim.onclick = () => {
+              if (profile.claims[mission.id] || mission.value() < mission.target) return;
+              profile.claims[mission.id] = true;
+              profile.credits += mission.reward;
+              saveProfile();
+              sound(820, 0.16, "triangle");
+            };
+            row.append(text, claim);
+            $("missionList").append(row);
+          }
+          renderChoices();
+        }
+        function renderChoices() {
+          const shipBox = $("loadoutChoices"), themeBox = $("themeChoices");
+          if (!shipBox || !themeBox) return;
+          shipBox.replaceChildren();
+          for (const [id, item] of Object.entries(shipCatalog)) {
+            const owned = profile.ships.includes(id), button = document.createElement("button");
+            button.className = `choice-card${profile.ship === id ? " selected" : ""}`;
+            button.innerHTML = `<b>${item.name}${profile.ship === id ? " · ON" : ""}</b><small>${owned ? item.desc : `${item.cost} credits · ${item.desc}`}</small>`;
+            button.onclick = () => {
+              if (!owned) {
+                if (profile.credits < item.cost) { toast("NOT ENOUGH CREDITS"); return; }
+                profile.credits -= item.cost;
+                profile.ships.push(id);
+              }
+              profile.ship = id;
+              saveProfile();
+            };
+            shipBox.append(button);
+          }
+          themeBox.replaceChildren();
+          for (const [id, item] of Object.entries(themeCatalog)) {
+            const owned = id === "midnight" || profile.themes?.includes(id), button = document.createElement("button");
+            button.className = `choice-card${profile.theme === id ? " selected" : ""}`;
+            button.innerHTML = `<i class="theme-swatch" style="background:linear-gradient(90deg,${item.colors[0]},${item.colors[1]})"></i><b>${item.name}${profile.theme === id ? " · ON" : ""}</b><small>${owned ? item.desc : `${item.cost} credits · ${item.desc}`}</small>`;
+            button.onclick = () => {
+              profile.themes ||= ["midnight"];
+              if (!owned) {
+                if (profile.credits < item.cost) { toast("NOT ENOUGH CREDITS"); return; }
+                profile.credits -= item.cost;
+                profile.themes.push(id);
+              }
+              profile.theme = id;
+              saveProfile();
+            };
+            themeBox.append(button);
+          }
+        }
+        renderProfile();
         let state = "splash",
           last = 0,
           time = 0,
@@ -1082,16 +1418,17 @@
         window.addEventListener("resize", resize);
         resize();
         function newPlayer() {
+          const ship = shipCatalog[profile.ship] || shipCatalog.pulse;
           return {
             x: W / 2,
             y: H * 0.72,
             r: 14,
-            speed: 290,
-            hp: 3,
-            maxHp: 3,
+            speed: 290 * ship.speed,
+            hp: 3 + ship.hp,
+            maxHp: 3 + ship.hp,
             angle: -Math.PI / 2,
             damage: 1,
-            rate: 0.16,
+            rate: 0.16 * ship.rate,
             bulletSpeed: 610,
             multi: 1,
             pierce: 0,
@@ -1156,6 +1493,8 @@
         }
         function addScore(n) {
           score += n;
+          profile.progress.score += n;
+          saveProfile();
           chain++;
           bestChain = Math.max(bestChain, chain);
           comboClock = 2.5;
@@ -1268,6 +1607,10 @@
           }
         }
         function beginWave() {
+          if (profile.progress.wave < wave) {
+            profile.progress.wave = wave;
+            saveProfile();
+          }
           waveClock = wave % 5 === 0 ? 0 : 0.7;
           spawnClock = 0.15;
           waveRemaining = wave % 5 === 0 ? 0 : 5 + wave * 2;
@@ -1455,6 +1798,8 @@
           if (!enemies.includes(e)) return;
           const i = enemies.indexOf(e);
           enemies.splice(i, 1);
+          profile.progress.kills++;
+          saveProfile();
           if (e === boss) {
             boss = null;
             $("bossbar").classList.remove("show");
@@ -1503,6 +1848,7 @@
             return;
           }
           player.hp -= dmg;
+          if (profile.settings.vibration && navigator.vibrate) navigator.vibrate(80);
           invuln = 1.2;
           shake = 15;
           flashTimer = 0.2;
@@ -1536,6 +1882,10 @@
           }
           $("endText").textContent =
             "The gates will open again. Your next run starts right here.";
+          const runReward = Math.max(5, Math.floor(score / 300) + wave * 2);
+          profile.credits += runReward;
+          saveProfile();
+          $("endText").textContent = `Run rewards: ${runReward} credits. Collect daily rewards and unlock new ships and arenas.`;
           $("finalScore").textContent = score.toLocaleString();
           $("finalWave").textContent = wave;
           $("finalChain").textContent = bestChain;
@@ -1778,12 +2128,13 @@
             );
             shake = Math.max(0, shake - 1.1);
           }
+          const theme = themeCatalog[profile.theme] || themeCatalog.midnight;
           const bg = ctx.createLinearGradient(0, 0, W, H);
-          bg.addColorStop(0, "#0d1430");
-          bg.addColorStop(1, "#080a19");
+          bg.addColorStop(0, theme.colors[0]);
+          bg.addColorStop(1, theme.colors[1]);
           ctx.fillStyle = bg;
           ctx.fillRect(0, 0, W, H);
-          ctx.strokeStyle = "#4059871b";
+          ctx.strokeStyle = theme.colors[2];
           ctx.lineWidth = 1;
           for (let x = 0; x < W; x += 48) {
             ctx.beginPath();
@@ -1808,7 +2159,7 @@
             ctx.fillRect(s.x, s.y, s.r, s.r);
           }
           ctx.globalAlpha = 1;
-          ctx.strokeStyle = "#6ef6ff18";
+          ctx.strokeStyle = theme.colors[3];
           ctx.lineWidth = 2;
           ctx.beginPath();
           ctx.arc(W / 2, H / 2, 120 + Math.sin(time * 2) * 5, 0, TAU);
@@ -2020,17 +2371,6 @@
           else if (key === "enter" && (state === "menu" || state === "over"))
             start();
           if (key === "escape" && state === "playing") {
-            state = "paused";
-            pointer.down = false;
-            mobileFire = false;
-            $("pauseOverlay").classList.remove("hidden");
-          }
-        });
-        window.addEventListener(
-          "keyup",
-          (e) => (keys[e.key.toLowerCase()] = false),
-        );
-        window.addEventListener("blur", () => {
           pointer.down = false;
           mobileFire = false;
           mobileFirePointer = null;
