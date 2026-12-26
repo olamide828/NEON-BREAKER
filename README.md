@@ -10,10 +10,11 @@ Open `index.html` in a modern browser. For local testing of the installable/offl
 
 The game has a responsive portrait/landscape layout and touch controls:
 
-- Left D-pad: move.
+- Virtual joystick: drag the left-side circular stick to move. Choose **D-pad buttons** in Settings to switch back to directional buttons.
 - Hold **FIRE**: auto-aim at the nearest enemy and shoot.
 - **DASH**: dodge through danger.
 - **Ⅱ**: pause; resume or restart from the pause card.
+- Landscape play is supported; the movement control stays on the left and dash/fire remain stacked on the right.
 - Level-up selections pause gameplay. The game-over card offers **Run it back** and **Menu**.
 
 For the best phone experience, host the files over HTTPS, open the site in Safari/Chrome, then use **Add to Home Screen** / **Install Game**. It is also configured as a basic PWA with an offline app-shell cache. The install prompt is browser-dependent; iOS may require using Safari's Share → Add to Home Screen.
@@ -29,7 +30,9 @@ This is a static site: publish the project files together (`index.html`, `manife
 3. Set **Build and deployment** to **Deploy from a branch**, select the default branch and `/ (root)`, then save.
 4. Wait for GitHub Pages to show the HTTPS site URL and open it on your phone.
 
-No React conversion is needed. Netlify can deploy by dragging the folder into its deploy UI; Vercel can import the repository as a static project with no build command and `.` as the output directory.
+No React conversion is needed. Netlify can deploy by dragging the folder into its deploy UI. In Vercel, set **Framework Preset** to **Other**, leave **Build Command** empty, set **Output Directory** to `.`, and make sure **Root Directory** is the folder containing `index.html`. The included `vercel.json` serves the root entry page and disables stale caching for the HTML, manifest, and service worker.
+
+If Vercel still shows a loading screen, open the failed deployment's **Build Logs** and **Deployment Details**. A build command or an output directory such as `dist`/`public` that doesn't exist will publish no game files. Also open the deployment's `/` and `/index.html` URLs directly; if those return 404, verify the Vercel Root Directory and that `index.html` was pushed to the deployed branch.
 
 ## GitHub status
 
@@ -43,5 +46,5 @@ The best score is stored in browser `localStorage` under `neon-breaker-best-v1`.
 
 - `index.html` — game, interface, and controls.
 - `manifest.webmanifest` — installable app metadata.
-- `sw.js` — small offline cache for the static app shell.
+- `sw.js` — navigation-only offline fallback for the static app shell.
 - `icon.svg` — app/favicon art.

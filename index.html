@@ -12,7 +12,7 @@
       name="apple-mobile-web-app-status-bar-style"
       content="black-translucent"
     />
-    <link rel="manifest" href="manifest.webmanifest?v=6" />
+    <link rel="manifest" href="manifest.webmanifest?v=7" />
     <link rel="icon" href="icon.svg?v=6" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="icon-192.svg?v=1" type="image/svg+xml" />
     <meta name="apple-mobile-web-app-title" content="Neon Breaker" />
@@ -611,6 +611,16 @@
         height: 22px;
         accent-color: #71f7ff;
       }
+      .settings-row select {
+        min-height: 38px;
+        padding: 0 9px;
+        border: 1px solid #71f7ff60;
+        background: #080d1c;
+        color: var(--white);
+        font:
+          10px "Space Mono",
+          monospace;
+      }
       .upgrade-list {
         display: grid;
         gap: 8px;
@@ -809,6 +819,62 @@
         background: #1b4964ed;
         box-shadow: 0 0 20px #71f7ff75;
         transform: scale(0.94);
+      }
+      .joystick {
+        display: none;
+        position: absolute;
+        left: max(18px, env(safe-area-inset-left));
+        bottom: max(48px, env(safe-area-inset-bottom));
+        width: 148px;
+        height: 148px;
+        border: 2px solid #a9efff8a;
+        border-radius: 50%;
+        background: radial-gradient(circle, #6adfff22, #07142bbd 72%);
+        box-shadow:
+          0 0 26px #5deeff2b,
+          inset 0 0 24px #69dfff20;
+        pointer-events: auto;
+        touch-action: none;
+        user-select: none;
+      }
+      .joystick:before,
+      .joystick:after {
+        content: "";
+        position: absolute;
+        inset: 17%;
+        border: 1px solid #c1f7ff35;
+        border-radius: 50%;
+      }
+      .joystick:after {
+        inset: 34%;
+        border-style: dashed;
+      }
+      .joystick-thumb {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 58px;
+        height: 58px;
+        display: grid;
+        place-items: center;
+        transform: translate(-50%, -50%);
+        border: 2px solid #b4f7ff;
+        border-radius: 50%;
+        background: linear-gradient(145deg, #1e7895ee, #10223bea);
+        box-shadow:
+          0 0 20px #71f7ff77,
+          inset 0 0 14px #71f7ff44;
+        color: #eaffff;
+        font:
+          700 15px "Space Mono",
+          monospace;
+        pointer-events: none;
+      }
+      body.joystick-mode .pad {
+        display: none !important;
+      }
+      body.joystick-mode .joystick {
+        display: block;
       }
       .fire-touch,
       .dash-touch,
@@ -1103,6 +1169,30 @@
           grid-template-columns: repeat(3, 58px);
           grid-template-rows: repeat(2, 52px);
         }
+        .joystick {
+          width: 112px;
+          height: 112px;
+          left: max(14px, env(safe-area-inset-left));
+          bottom: max(12px, env(safe-area-inset-bottom));
+        }
+        .joystick-thumb {
+          width: 48px;
+          height: 48px;
+        }
+        .fire-touch {
+          right: max(16px, env(safe-area-inset-right));
+        }
+        .dash-touch {
+          right: max(22px, env(safe-area-inset-right));
+        }
+        .large-controls .joystick {
+          width: 126px;
+          height: 126px;
+        }
+        .large-controls .joystick-thumb {
+          width: 54px;
+          height: 54px;
+        }
       }
     </style>
   </head>
@@ -1156,6 +1246,13 @@
         <div class="combo" id="combo">COMBO ×2</div>
       </div>
       <div class="mobile-controls">
+        <div
+          class="joystick"
+          id="joystick"
+          aria-label="Move with the virtual joystick"
+        >
+          <div class="joystick-thumb" id="joystickThumb">✦</div>
+        </div>
         <div class="pad">
           <button data-key="up" aria-label="Move up">▲</button
           ><button data-key="left" aria-label="Move left">◀</button
@@ -1394,6 +1491,16 @@
             >Large touch controls
             <input type="checkbox" id="largeControlsSetting" checked
           /></label>
+          <label class="settings-row"
+            >Movement control
+            <select
+              id="controlStyleSetting"
+              aria-label="Movement control style"
+            >
+              <option value="joystick">Virtual joystick</option>
+              <option value="dpad">D-pad buttons</option>
+            </select>
+          </label>
           <div class="row" style="margin-top: 16px">
             <button class="btn" id="closeSettings">DONE</button>
           </div>
@@ -1410,6 +1517,8 @@
         const $ = (id) => document.getElementById(id);
         const keys = Object.create(null),
           touchMove = { up: false, down: false, left: false, right: false },
+          joystickMove = { x: 0, y: 0 },
+          joystickPointer = { id: null, rect: null },
           padPointers = new Map(),
           pointer = { x: W / 2, y: H / 2, down: false, inside: false };
         let touchMode = window.matchMedia(
@@ -1436,7 +1545,12 @@
           activePilot: "pulse",
           customPilots: [],
           theme: "midnight",
-          settings: { sound: true, vibration: false, largeControls: true },
+          settings: {
+            sound: true,
+            vibration: false,
+            largeControls: true,
+            controlStyle: "joystick",
+          },
         });
         let profile = defaultProfile();
         try {
@@ -1851,6 +1965,11 @@
         }
         function reset() {
           padPointers.clear();
+          joystickPointer.id = null;
+          joystickPointer.rect = null;
+          joystickMove.x = 0;
+          joystickMove.y = 0;
+          $("joystickThumb").style.transform = "translate(-50%, -50%)";
           for (const direction of Object.keys(touchMove))
             touchMove[direction] = false;
           document
@@ -1954,7 +2073,7 @@
           }
           const specs = {
             scout: {
-              r: 12,
+              r: 15,
               hp: 2,
               speed: 95 + wave * 3,
               color: "#ff4c9b",
@@ -1963,7 +2082,7 @@
               contact: 1,
             },
             charger: {
-              r: 10,
+              r: 14,
               hp: 1,
               speed: 190 + wave * 4,
               color: "#ffe781",
@@ -1972,7 +2091,7 @@
               contact: 1,
             },
             tank: {
-              r: 22,
+              r: 26,
               hp: 8 + wave,
               speed: 55 + wave * 2,
               color: "#9c78ff",
@@ -1981,7 +2100,7 @@
               contact: 1,
             },
             shooter: {
-              r: 15,
+              r: 17,
               hp: 3 + wave * 0.3,
               speed: 62 + wave,
               color: "#ff8a55",
@@ -1990,7 +2109,7 @@
               contact: 1,
             },
             boss: {
-              r: 40,
+              r: 46,
               hp: 90 + wave * 9,
               speed: 48 + wave * 0.7,
               color: "#ff266f",
@@ -2088,10 +2207,12 @@
           if (dashCooldown > 0 || state !== "playing") return;
           let dx =
               (keys.d || keys.arrowright || touchMove.right ? 1 : 0) -
-              (keys.a || keys.arrowleft || touchMove.left ? 1 : 0),
+              (keys.a || keys.arrowleft || touchMove.left ? 1 : 0) +
+              joystickMove.x,
             dy =
               (keys.s || keys.arrowdown || touchMove.down ? 1 : 0) -
-              (keys.w || keys.arrowup || touchMove.up ? 1 : 0);
+              (keys.w || keys.arrowup || touchMove.up ? 1 : 0) +
+              joystickMove.y;
           if (!dx && !dy) {
             dx = Math.cos(player.angle);
             dy = Math.sin(player.angle);
@@ -2385,10 +2506,12 @@
           }
           let mx =
               (keys.d || keys.arrowright || touchMove.right ? 1 : 0) -
-              (keys.a || keys.arrowleft || touchMove.left ? 1 : 0),
+              (keys.a || keys.arrowleft || touchMove.left ? 1 : 0) +
+              joystickMove.x,
             my =
               (keys.s || keys.arrowdown || touchMove.down ? 1 : 0) -
-              (keys.w || keys.arrowup || touchMove.up ? 1 : 0);
+              (keys.w || keys.arrowup || touchMove.up ? 1 : 0) +
+              joystickMove.y;
           if (mx || my) {
             const l = Math.hypot(mx, my);
             mx /= l;
@@ -2480,6 +2603,7 @@
             const dx = player.x - e.x,
               dy = player.y - e.y,
               d = Math.hypot(dx, dy) || 1;
+            if (e.type !== "boss") e.facing = Math.atan2(dy, dx);
             if (e.type === "boss") {
               e.x += Math.cos(time * 0.8) * e.speed * 0.7 * dt;
               e.y +=
@@ -2810,6 +2934,82 @@
           ctx.arc(W / 2, H / 2, 190 + Math.sin(time * 1.4) * 7, 0, TAU);
           ctx.stroke();
         }
+        function drawEnemyPilot(enemy) {
+          const scale = enemy.type === "tank" ? 1.42 : 1;
+          const stride = Math.sin(enemy.phase * 2.5) * 3.2;
+          const armor = enemy.hit ? "#ffffff" : enemy.color;
+          ctx.save();
+          ctx.rotate(enemy.facing || 0);
+          ctx.scale(scale, scale);
+          ctx.shadowColor = enemy.color;
+          ctx.shadowBlur = enemy.type === "charger" ? 17 : 11;
+
+          // Booted legs swing as the hostile advances on the pilot.
+          ctx.fillStyle = "#202332";
+          ctx.beginPath();
+          ctx.ellipse(-5, -5 + stride, 5, 3.2, -0.28, 0, TAU);
+          ctx.ellipse(-5, 5 - stride, 5, 3.2, 0.28, 0, TAU);
+          ctx.fill();
+
+          // Shoulder armor and chest plate establish different enemy classes.
+          ctx.fillStyle = armor;
+          ctx.strokeStyle = "#fff9";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(7, -4);
+          ctx.lineTo(2, -7);
+          ctx.lineTo(-6, -5);
+          ctx.lineTo(-8, 0);
+          ctx.lineTo(-6, 5);
+          ctx.lineTo(2, 7);
+          ctx.lineTo(7, 4);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = enemy.type === "tank" ? "#dccbff" : "#2b2734";
+          ctx.beginPath();
+          ctx.ellipse(1, 0, enemy.type === "tank" ? 5 : 3, 4, 0, 0, TAU);
+          ctx.fill();
+
+          // The charger lunges; shooters carry a long rifle; scouts wear a slim visor.
+          ctx.strokeStyle = enemy.type === "charger" ? "#fff1ad" : "#f1c4a5";
+          ctx.lineWidth = enemy.type === "tank" ? 4 : 3;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(1, -4);
+          ctx.lineTo(7, -6);
+          ctx.moveTo(1, 4);
+          ctx.lineTo(7, 6);
+          ctx.stroke();
+
+          ctx.fillStyle = enemy.type === "charger" ? "#fff0ba" : "#d8a98b";
+          ctx.beginPath();
+          ctx.arc(8, 0, enemy.type === "tank" ? 5.2 : 4.1, 0, TAU);
+          ctx.fill();
+          ctx.fillStyle = "#253b4a";
+          ctx.beginPath();
+          ctx.ellipse(9, 0, 3.2, 3.5, 0, -Math.PI / 2, Math.PI / 2);
+          ctx.fill();
+
+          if (enemy.type === "shooter" || enemy.type === "tank") {
+            ctx.fillStyle = "#242a38";
+            ctx.fillRect(7, -1.3, enemy.type === "tank" ? 12 : 15, 2.6);
+            ctx.fillStyle = enemy.color;
+            ctx.fillRect(enemy.type === "tank" ? 17 : 20, -1, 2, 2);
+          }
+          if (enemy.type === "charger") {
+            ctx.fillStyle = "#fff0ba";
+            ctx.beginPath();
+            ctx.moveTo(10, -3);
+            ctx.lineTo(17, 0);
+            ctx.lineTo(10, 3);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          ctx.restore();
+        }
         function draw() {
           const dpr = canvas.width / W;
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -2874,22 +3074,13 @@
           for (const e of enemies) {
             ctx.save();
             ctx.translate(e.x, e.y);
-            ctx.rotate(e.phase * 0.25);
             ctx.shadowColor = e.color;
             ctx.shadowBlur = e.type === "boss" ? 28 : 16;
             ctx.fillStyle = e.hit ? "#fff" : e.color;
             ctx.strokeStyle = "#fff9";
             ctx.lineWidth = e.type === "boss" ? 3 : 2;
-            if (e.type === "scout" || e.type === "charger") {
-              ctx.beginPath();
-              ctx.moveTo(e.r, 0);
-              ctx.lineTo(-e.r * 0.8, e.r * 0.75);
-              ctx.lineTo(-e.r * 0.5, 0);
-              ctx.lineTo(-e.r * 0.8, -e.r * 0.75);
-              ctx.closePath();
-              ctx.fill();
-              ctx.stroke();
-            } else if (e.type === "boss") {
+            if (e.type === "boss") {
+              ctx.rotate(e.phase * 0.25);
               ctx.beginPath();
               for (let i = 0; i < 12; i++) {
                 const r = i % 2 ? e.r * 0.78 : e.r,
@@ -2904,10 +3095,7 @@
               ctx.arc(0, 0, 8 + Math.sin(time * 8) * 3, 0, TAU);
               ctx.fill();
             } else {
-              ctx.beginPath();
-              ctx.rect(-e.r * 0.75, -e.r * 0.75, e.r * 1.5, e.r * 1.5);
-              ctx.fill();
-              ctx.stroke();
+              drawEnemyPilot(e);
             }
             ctx.restore();
             if (e.hp < e.maxHp && e.type !== "boss") {
@@ -3083,6 +3271,10 @@
             pointer.down = false;
             mobileFire = false;
             mobileFirePointer = null;
+            joystickPointer.id = null;
+            joystickMove.x = 0;
+            joystickMove.y = 0;
+            $("joystickThumb").style.transform = "translate(-50%, -50%)";
             padPointers.clear();
             for (const direction of Object.keys(touchMove))
               touchMove[direction] = false;
@@ -3102,6 +3294,11 @@
         window.addEventListener("blur", () => {
           for (const key of Object.keys(keys)) keys[key] = false;
           padPointers.clear();
+          joystickPointer.id = null;
+          joystickPointer.rect = null;
+          joystickMove.x = 0;
+          joystickMove.y = 0;
+          $("joystickThumb").style.transform = "translate(-50%, -50%)";
           for (const direction of Object.keys(touchMove))
             touchMove[direction] = false;
           mobileFire = false;
@@ -3111,6 +3308,48 @@
             .querySelectorAll(".pad button")
             .forEach((button) => button.classList.remove("pressed"));
         });
+        const joystick = $("joystick");
+        const joystickThumb = $("joystickThumb");
+        const updateJoystick = (event) => {
+          const rect = joystick.getBoundingClientRect();
+          const centerX = rect.left + rect.width / 2;
+          const centerY = rect.top + rect.height / 2;
+          const radius = rect.width * 0.34;
+          const dx = event.clientX - centerX;
+          const dy = event.clientY - centerY;
+          const distance = Math.hypot(dx, dy);
+          const scale = distance > radius ? radius / distance : 1;
+          const stickX = dx * scale;
+          const stickY = dy * scale;
+          const deadZone = 7;
+          joystickMove.x = Math.abs(stickX) < deadZone ? 0 : stickX / radius;
+          joystickMove.y = Math.abs(stickY) < deadZone ? 0 : stickY / radius;
+          joystickThumb.style.transform = `translate(calc(-50% + ${stickX}px), calc(-50% + ${stickY}px))`;
+        };
+        joystick.addEventListener("pointerdown", (event) => {
+          event.preventDefault();
+          if (state !== "playing") return;
+          joystickPointer.id = event.pointerId;
+          try {
+            joystick.setPointerCapture(event.pointerId);
+          } catch {}
+          updateJoystick(event);
+        });
+        joystick.addEventListener("pointermove", (event) => {
+          if (event.pointerId !== joystickPointer.id) return;
+          event.preventDefault();
+          updateJoystick(event);
+        });
+        const releaseJoystick = (event) => {
+          if (event.pointerId !== joystickPointer.id) return;
+          joystickPointer.id = null;
+          joystickMove.x = 0;
+          joystickMove.y = 0;
+          joystickThumb.style.transform = "translate(-50%, -50%)";
+        };
+        joystick.addEventListener("pointerup", releaseJoystick);
+        joystick.addEventListener("pointercancel", releaseJoystick);
+        joystick.addEventListener("lostpointercapture", releaseJoystick);
         document.querySelectorAll(".pad button").forEach((button) => {
           const direction = button.dataset.key;
           const release = (event) => {
@@ -3161,6 +3400,13 @@
           e.preventDefault();
           if (state === "playing") {
             state = "paused";
+            joystickPointer.id = null;
+            joystickMove.x = 0;
+            joystickMove.y = 0;
+            $("joystickThumb").style.transform = "translate(-50%, -50%)";
+            padPointers.clear();
+            for (const direction of Object.keys(touchMove))
+              touchMove[direction] = false;
             $("pauseOverlay").classList.remove("hidden");
           }
         });
@@ -3202,9 +3448,15 @@
           $("soundSetting").checked = profile.settings.sound;
           $("vibrationSetting").checked = profile.settings.vibration;
           $("largeControlsSetting").checked = profile.settings.largeControls;
+          $("controlStyleSetting").value =
+            profile.settings.controlStyle === "dpad" ? "dpad" : "joystick";
           document.body.classList.toggle(
             "large-controls",
             profile.settings.largeControls,
+          );
+          document.body.classList.toggle(
+            "joystick-mode",
+            profile.settings.controlStyle !== "dpad",
           );
         };
         const persistSetting = (key, inputId) => {
@@ -3218,6 +3470,11 @@
         persistSetting("sound", "soundSetting");
         persistSetting("vibration", "vibrationSetting");
         persistSetting("largeControls", "largeControlsSetting");
+        $("controlStyleSetting").addEventListener("change", (event) => {
+          profile.settings.controlStyle = event.currentTarget.value;
+          saveProfile();
+          syncSettings();
+        });
         $("splashEnter").onclick = showMenu;
         $("start").onclick = start;
         $("restart").onclick = start;
