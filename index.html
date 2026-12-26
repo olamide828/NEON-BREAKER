@@ -954,6 +954,14 @@
           gap: 5px;
         }
       }
+      .large-controls .pad {
+        transform: scale(1.12);
+        transform-origin: bottom left;
+      }
+      .large-controls .fire-touch,
+      .large-controls .dash-touch {
+        transform: scale(1.12);
+      }
     </style>
   </head>
   <body>
@@ -1100,19 +1108,28 @@
             <button class="btn ghost" id="openSettings">SETTINGS</button>
           </div>
           <div class="profile-strip">
-            <span>PILOT REWARDS · <b class="currency" id="credits">0</b> CREDITS</span>
+            <span
+              >PILOT REWARDS ·
+              <b class="currency" id="credits">0</b> CREDITS</span
+            >
             <span>LOGIN STREAK · <b id="streak">0</b> DAYS</span>
           </div>
           <div class="daily-card">
             <div class="section-label">DAILY DROP &amp; MISSIONS</div>
             <div class="daily-row">
-              <span>Daily login bonus<small id="dailyStatus">Claim once per day</small></span>
+              <span
+                >Daily login bonus<small id="dailyStatus"
+                  >Claim once per day</small
+                ></span
+              >
               <button id="claimDaily">CLAIM</button>
             </div>
             <div id="missionList"></div>
           </div>
           <div class="selection-panel" id="loadoutPanel" hidden>
-            <div class="section-label">CHOOSE YOUR STARTING SHIP · UNLOCK WITH CREDITS</div>
+            <div class="section-label">
+              CHOOSE YOUR STARTING SHIP · UNLOCK WITH CREDITS
+            </div>
             <div class="card-grid" id="loadoutChoices"></div>
           </div>
           <div class="selection-panel" id="themePanel" hidden>
@@ -1164,13 +1181,24 @@
           </div>
         </div>
       </section>
-      <section class="overlay hidden" id="settingsOverlay" aria-label="Game settings">
+      <section
+        class="overlay hidden"
+        id="settingsOverlay"
+        aria-label="Game settings"
+      >
         <div class="card">
           <div class="kicker">PILOT PREFERENCES</div>
           <h1 style="font-size: 58px">GAME<br /><span>SETTINGS</span></h1>
-          <label class="settings-row">Sound effects <input type="checkbox" id="soundSetting" checked /></label>
-          <label class="settings-row">Vibration on mobile <input type="checkbox" id="vibrationSetting" /></label>
-          <label class="settings-row">Large touch controls <input type="checkbox" id="largeControlsSetting" checked /></label>
+          <label class="settings-row"
+            >Sound effects <input type="checkbox" id="soundSetting" checked
+          /></label>
+          <label class="settings-row"
+            >Vibration on mobile <input type="checkbox" id="vibrationSetting"
+          /></label>
+          <label class="settings-row"
+            >Large touch controls
+            <input type="checkbox" id="largeControlsSetting" checked
+          /></label>
           <div class="row" style="margin-top: 16px">
             <button class="btn" id="closeSettings">DONE</button>
           </div>
@@ -1215,7 +1243,11 @@
         try {
           const saved = JSON.parse(localStorage.getItem(profileKey) || "null");
           if (saved && typeof saved === "object") {
-            profile = { ...profile, ...saved, settings: { ...profile.settings, ...saved.settings } };
+            profile = {
+              ...profile,
+              ...saved,
+              settings: { ...profile.settings, ...saved.settings },
+            };
           }
         } catch {}
         if (profile.day !== dayStamp()) {
@@ -1223,35 +1255,111 @@
           profile.progress = { kills: 0, score: 0, wave: 0 };
           profile.claims = {};
         }
-        if (!Array.isArray(profile.ships) || !profile.ships.includes("pulse")) profile.ships = ["pulse"];
+        profile.progress = {
+          kills: 0,
+          score: 0,
+          wave: 0,
+          ...(profile.progress || {}),
+        };
+        profile.claims = profile.claims || {};
+        if (!Array.isArray(profile.ships) || !profile.ships.includes("pulse"))
+          profile.ships = ["pulse"];
+        if (
+          !Array.isArray(profile.themes) ||
+          !profile.themes.includes("midnight")
+        )
+          profile.themes = ["midnight"];
         const saveProfile = () => {
-          try { localStorage.setItem(profileKey, JSON.stringify(profile)); } catch {}
+          try {
+            localStorage.setItem(profileKey, JSON.stringify(profile));
+          } catch {}
           renderProfile();
         };
         const shipCatalog = {
-          pulse: { name: "PULSE", cost: 0, desc: "Balanced starter ship", speed: 1, hp: 0, rate: 1 },
-          bulwark: { name: "BULWARK", cost: 100, desc: "+1 hull · slower", speed: 0.9, hp: 1, rate: 1 },
-          striker: { name: "STRIKER", cost: 150, desc: "Faster fire · quicker", speed: 1.12, hp: 0, rate: 0.82 },
+          pulse: {
+            name: "PULSE",
+            cost: 0,
+            desc: "Balanced starter ship",
+            speed: 1,
+            hp: 0,
+            rate: 1,
+          },
+          bulwark: {
+            name: "BULWARK",
+            cost: 100,
+            desc: "+1 hull · slower",
+            speed: 0.9,
+            hp: 1,
+            rate: 1,
+          },
+          striker: {
+            name: "STRIKER",
+            cost: 150,
+            desc: "Faster fire · quicker",
+            speed: 1.12,
+            hp: 0,
+            rate: 0.82,
+          },
         };
         const themeCatalog = {
-          midnight: { name: "MIDNIGHT", cost: 0, desc: "Classic arena", colors: ["#0d1430", "#080a19", "#4059871b", "#6ef6ff18"] },
-          aurora: { name: "AURORA", cost: 60, desc: "Cool blue glow", colors: ["#092b3a", "#081323", "#37c9d41b", "#5fffff24"] },
-          ember: { name: "EMBER", cost: 90, desc: "Warm red skies", colors: ["#351522", "#100b1a", "#ff77551d", "#ff92501c"] },
-          void: { name: "VOID", cost: 130, desc: "Deep violet", colors: ["#21133c", "#080a19", "#a378ff20", "#d783ff20"] },
+          midnight: {
+            name: "MIDNIGHT",
+            cost: 0,
+            desc: "Classic arena",
+            colors: ["#0d1430", "#080a19", "#4059871b", "#6ef6ff18"],
+          },
+          aurora: {
+            name: "AURORA",
+            cost: 60,
+            desc: "Cool blue glow",
+            colors: ["#092b3a", "#081323", "#37c9d41b", "#5fffff24"],
+          },
+          ember: {
+            name: "EMBER",
+            cost: 90,
+            desc: "Warm red skies",
+            colors: ["#351522", "#100b1a", "#ff77551d", "#ff92501c"],
+          },
+          void: {
+            name: "VOID",
+            cost: 130,
+            desc: "Deep violet",
+            colors: ["#21133c", "#080a19", "#a378ff20", "#d783ff20"],
+          },
         };
         const missions = [
-          { id: "kills", title: "Clear 20 hostiles", target: 20, reward: 35, value: () => profile.progress.kills },
-          { id: "score", title: "Earn 2,000 score", target: 2000, reward: 40, value: () => profile.progress.score },
-          { id: "wave", title: "Reach wave 5", target: 5, reward: 55, value: () => profile.progress.wave },
+          {
+            id: "kills",
+            title: "Clear 20 hostiles",
+            target: 20,
+            reward: 35,
+            value: () => profile.progress.kills,
+          },
+          {
+            id: "score",
+            title: "Earn 2,000 score",
+            target: 2000,
+            reward: 40,
+            value: () => profile.progress.score,
+          },
+          {
+            id: "wave",
+            title: "Reach wave 5",
+            target: 5,
+            reward: 55,
+            value: () => profile.progress.wave,
+          },
         ];
         function renderProfile() {
-          if (!$ ("credits")) return;
+          if (!$("credits")) return;
           $("credits").textContent = profile.credits;
           $("streak").textContent = profile.streak;
           const alreadyClaimed = profile.lastLoginClaim === dayStamp();
           $("claimDaily").textContent = alreadyClaimed ? "CLAIMED" : "CLAIM";
           $("claimDaily").disabled = alreadyClaimed;
-          $("dailyStatus").textContent = alreadyClaimed ? "Come back tomorrow for another drop" : `Today’s drop · ${20 + Math.min(profile.streak, 7) * 5} credits`;
+          $("dailyStatus").textContent = alreadyClaimed
+            ? "Come back tomorrow for another drop"
+            : `Today’s drop · ${20 + Math.min(profile.streak, 7) * 5} credits`;
           $("missionList").replaceChildren();
           for (const mission of missions) {
             const value = Math.min(mission.target, mission.value());
@@ -1263,10 +1371,19 @@
             detail.textContent = `${value.toLocaleString()} / ${mission.target.toLocaleString()} · ${mission.reward} credits`;
             text.append(detail);
             const claim = document.createElement("button");
-            claim.textContent = profile.claims[mission.id] ? "CLAIMED" : value >= mission.target ? "CLAIM" : "IN PROGRESS";
-            claim.disabled = !!profile.claims[mission.id] || value < mission.target;
+            claim.textContent = profile.claims[mission.id]
+              ? "CLAIMED"
+              : value >= mission.target
+                ? "CLAIM"
+                : "IN PROGRESS";
+            claim.disabled =
+              !!profile.claims[mission.id] || value < mission.target;
             claim.onclick = () => {
-              if (profile.claims[mission.id] || mission.value() < mission.target) return;
+              if (
+                profile.claims[mission.id] ||
+                mission.value() < mission.target
+              )
+                return;
               profile.claims[mission.id] = true;
               profile.credits += mission.reward;
               saveProfile();
@@ -1278,16 +1395,21 @@
           renderChoices();
         }
         function renderChoices() {
-          const shipBox = $("loadoutChoices"), themeBox = $("themeChoices");
+          const shipBox = $("loadoutChoices"),
+            themeBox = $("themeChoices");
           if (!shipBox || !themeBox) return;
           shipBox.replaceChildren();
           for (const [id, item] of Object.entries(shipCatalog)) {
-            const owned = profile.ships.includes(id), button = document.createElement("button");
+            const owned = profile.ships.includes(id),
+              button = document.createElement("button");
             button.className = `choice-card${profile.ship === id ? " selected" : ""}`;
             button.innerHTML = `<b>${item.name}${profile.ship === id ? " · ON" : ""}</b><small>${owned ? item.desc : `${item.cost} credits · ${item.desc}`}</small>`;
             button.onclick = () => {
               if (!owned) {
-                if (profile.credits < item.cost) { toast("NOT ENOUGH CREDITS"); return; }
+                if (profile.credits < item.cost) {
+                  toast("NOT ENOUGH CREDITS");
+                  return;
+                }
                 profile.credits -= item.cost;
                 profile.ships.push(id);
               }
@@ -1298,13 +1420,17 @@
           }
           themeBox.replaceChildren();
           for (const [id, item] of Object.entries(themeCatalog)) {
-            const owned = id === "midnight" || profile.themes?.includes(id), button = document.createElement("button");
+            const owned = id === "midnight" || profile.themes?.includes(id),
+              button = document.createElement("button");
             button.className = `choice-card${profile.theme === id ? " selected" : ""}`;
             button.innerHTML = `<i class="theme-swatch" style="background:linear-gradient(90deg,${item.colors[0]},${item.colors[1]})"></i><b>${item.name}${profile.theme === id ? " · ON" : ""}</b><small>${owned ? item.desc : `${item.cost} credits · ${item.desc}`}</small>`;
             button.onclick = () => {
               profile.themes ||= ["midnight"];
               if (!owned) {
-                if (profile.credits < item.cost) { toast("NOT ENOUGH CREDITS"); return; }
+                if (profile.credits < item.cost) {
+                  toast("NOT ENOUGH CREDITS");
+                  return;
+                }
                 profile.credits -= item.cost;
                 profile.themes.push(id);
               }
@@ -1353,6 +1479,7 @@
           type = "square",
           volume = 0.035,
         ) {
+          if (!profile.settings.sound) return;
           try {
             audio.ctx ||= new (
               window.AudioContext || window.webkitAudioContext
@@ -1848,7 +1975,8 @@
             return;
           }
           player.hp -= dmg;
-          if (profile.settings.vibration && navigator.vibrate) navigator.vibrate(80);
+          if (profile.settings.vibration && navigator.vibrate)
+            navigator.vibrate(80);
           invuln = 1.2;
           shake = 15;
           flashTimer = 0.2;
@@ -1885,7 +2013,8 @@
           const runReward = Math.max(5, Math.floor(score / 300) + wave * 2);
           profile.credits += runReward;
           saveProfile();
-          $("endText").textContent = `Run rewards: ${runReward} credits. Collect daily rewards and unlock new ships and arenas.`;
+          $("endText").textContent =
+            `Run rewards: ${runReward} credits. Collect daily rewards and unlock new ships and arenas.`;
           $("finalScore").textContent = score.toLocaleString();
           $("finalWave").textContent = wave;
           $("finalChain").textContent = bestChain;
@@ -2371,10 +2500,16 @@
           else if (key === "enter" && (state === "menu" || state === "over"))
             start();
           if (key === "escape" && state === "playing") {
-          pointer.down = false;
-          mobileFire = false;
-          mobileFirePointer = null;
-          for (const key of Object.keys(keys)) keys[key] = false;
+            state = "paused";
+            pointer.down = false;
+            mobileFire = false;
+            mobileFirePointer = null;
+            for (const key of Object.keys(keys)) keys[key] = false;
+            $("pauseOverlay").classList.remove("hidden");
+          } else if (key === "escape" && state === "paused") {
+            state = "playing";
+            $("pauseOverlay").classList.add("hidden");
+          }
         });
         document.querySelectorAll(".pad button").forEach((b) => {
           const k = {
@@ -2428,6 +2563,55 @@
             $("pauseOverlay").classList.remove("hidden");
           }
         });
+        const toggleSelectionPanel = (panelId) => {
+          const panel = $(panelId);
+          const shouldOpen = panel.hidden;
+          $("loadoutPanel").hidden = true;
+          $("themePanel").hidden = true;
+          panel.hidden = !shouldOpen;
+        };
+        $("openLoadout").onclick = () => toggleSelectionPanel("loadoutPanel");
+        $("openThemes").onclick = () => toggleSelectionPanel("themePanel");
+        $("openSettings").onclick = () => {
+          $("settingsOverlay").classList.remove("hidden");
+        };
+        $("closeSettings").onclick = () => {
+          $("settingsOverlay").classList.add("hidden");
+        };
+        $("claimDaily").onclick = () => {
+          if (profile.lastLoginClaim === dayStamp()) return;
+          const yesterday = new Date();
+          yesterday.setUTCDate(yesterday.getUTCDate() - 1);
+          const wasYesterday =
+            profile.lastLoginClaim === yesterday.toISOString().slice(0, 10);
+          profile.streak = wasYesterday ? profile.streak + 1 : 1;
+          profile.lastLoginClaim = dayStamp();
+          const reward = 20 + Math.min(profile.streak - 1, 7) * 5;
+          profile.credits += reward;
+          saveProfile();
+          toast(`DAILY DROP · +${reward} CREDITS`);
+          sound(820, 0.16, "triangle");
+        };
+        const syncSettings = () => {
+          $("soundSetting").checked = profile.settings.sound;
+          $("vibrationSetting").checked = profile.settings.vibration;
+          $("largeControlsSetting").checked = profile.settings.largeControls;
+          document.body.classList.toggle(
+            "large-controls",
+            profile.settings.largeControls,
+          );
+        };
+        const persistSetting = (key, inputId) => {
+          $(inputId).addEventListener("change", (event) => {
+            profile.settings[key] = event.currentTarget.checked;
+            saveProfile();
+            syncSettings();
+          });
+        };
+        syncSettings();
+        persistSetting("sound", "soundSetting");
+        persistSetting("vibration", "vibrationSetting");
+        persistSetting("largeControls", "largeControlsSetting");
         $("splashEnter").onclick = showMenu;
         $("start").onclick = start;
         $("restart").onclick = start;
