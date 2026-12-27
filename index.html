@@ -394,6 +394,74 @@
         background: var(--cyan);
         box-shadow: 0 0 15px var(--cyan);
       }
+      .route-panel {
+        padding: clamp(10px, 3vw, 34px);
+        background: radial-gradient(ellipse at 50% 0%, #15304dcc, #050713f2 72%);
+        backdrop-filter: blur(12px);
+      }
+      .route-panel .card {
+        width: min(1080px, 100%);
+        max-height: min(94dvh, 100%);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: clamp(18px, 3.2vw, 38px);
+        border-color: #71f7ff55;
+        background: linear-gradient(145deg, #111d39f7, #070b19f7 72%);
+      }
+      .modal-x {
+        position: sticky;
+        z-index: 2;
+        float: right;
+        top: 0;
+        width: 42px;
+        height: 42px;
+        margin: -4px -4px 0 12px;
+        border: 1px solid #a4d9ff48;
+        background: #ffffff0c;
+        color: var(--white);
+        font: 22px "Space Mono", monospace;
+        cursor: pointer;
+      }
+      .route-panel .card > h1 { font-size: clamp(38px, 6vw, 62px) !important; }
+      .route-panel .sub { max-width: 720px; margin: 12px 0 18px; font-size: 15px; }
+      #levelChoices { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      #levelChoices .choice-card { display: grid; grid-template-columns: minmax(110px, 30%) 1fr; gap: 4px 12px; align-items: center; min-height: 126px; padding: 10px; }
+      #levelChoices .mission-art { grid-row: 1 / span 2; width: 100%; height: 100%; min-height: 100px; position: relative; overflow: hidden; border: 1px solid #b9eaff40; background-size: cover; }
+      #levelChoices .mission-art:before { content:""; position:absolute; inset:42% -12% -45%; transform:rotate(-14deg); border-top:2px solid #d8faff99; background:linear-gradient(160deg,transparent,#050915d9 60%); }
+      #levelChoices .mission-art:after { content:"✦"; position:absolute; top:10px; right:14px; color:#fff3b2; text-shadow:0 0 12px currentColor; }
+      #levelChoices .choice-card:disabled { opacity:.55; filter:saturate(.55); }
+      #levelChoices .choice-card b { font-size:14px; }
+      #levelChoices .choice-card small { font-size:9px; line-height:1.5; }
+      #shopLoadout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #shopItems { grid-template-columns: repeat(3, minmax(0, 1fr)); gap:10px; }
+      #shopItems .shop-choice { min-height: 150px; padding: 10px; }
+      #shopItems .gear-preview { height: 68px; }
+      #shopItems .gear-preview svg { height: 60px; }
+      .route-panel .panel-close { position: sticky; bottom: -1px; z-index: 2; margin-top: 18px; box-shadow: 0 -12px 20px #070b19aa; }
+      .pilot-stage { display:grid; place-items:center; min-height:142px; margin:14px 0; overflow:hidden; border:1px solid #71f7ff30; background:radial-gradient(ellipse at 50% 90%,#71f7ff17,transparent 55%),linear-gradient(180deg,#0d1830,#050914); }
+      .pilot-stage svg { width:92px; height:116px; filter:drop-shadow(0 0 18px var(--pilot-color,#71f7ff88)); }
+      .route-panel .character-form { margin-top:10px; }
+      #menu .card { width:min(760px,96%); max-height:94%; }
+      #menu .menu-tools { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); }
+      #menu .menu-tools .btn { min-height:56px; padding:5px; font-size:11px; }
+      #menu .daily-card { margin-top:10px; }
+      #menu .daily-row { min-height:54px; }
+      #menu .profile-strip { border-color:#71f7ff2b; background:linear-gradient(90deg,#71f7ff0b,#ff4c9b08); }
+      @media (max-width: 700px), (pointer: coarse) {
+        .route-panel { padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+        .route-panel .card { width:100%; max-height:100%; padding:18px 14px; }
+        #menu .card { width:100%; max-height:100%; padding:18px 15px; }
+        #menu .menu-tools { grid-template-columns:repeat(3,minmax(0,1fr)); }
+        #menu .menu-tools .btn { min-height:48px; font-size:10px; }
+        #levelChoices { grid-template-columns:1fr; }
+        #levelChoices .choice-card { min-height:102px; grid-template-columns:100px 1fr; }
+        #levelChoices .mission-art { min-height:80px; }
+        #shopItems { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+        #shopItems .shop-choice { padding:8px; }
+        #themeChoices { grid-template-columns:repeat(2,minmax(0,1fr)); }
+        #loadoutChoices { grid-template-columns:repeat(2,minmax(0,1fr)); }
+        .modal-x { width:38px; height:38px; }
+      }
       .kicker {
         font:
           10px "Space Mono",
@@ -1424,7 +1492,7 @@
           <div class="splash-brand">ARENA ZERO // SYSTEM ONLINE</div>
           <h1 class="splash-title">NEON<br /><span>BREAKER</span></h1>
           <p class="splash-tagline">
-            FIVE REGIONS. FIVE WARDENS. ONE LAST CHANCE.
+            EIGHT FRONTS. EIGHT WARDENS. ONE LAST CHANCE.
           </p>
           <button class="btn splash-enter" id="splashEnter">
             ENTER THE ARENA&nbsp; →
@@ -1476,7 +1544,7 @@
               INSTALL GAME</button
             ><span class="record">BEST SCORE<br /><b id="menuBest">0</b></span>
           </div>
-          <button class="btn pink" id="endlessStart" style="width:100%;margin-top:10px">♾&nbsp; ENDLESS FRONTIER <small style="display:block;font-size:9px;opacity:.8">Survive escalating waves. How far can you go?</small></button>
+          <button class="btn pink" id="endlessStart" style="width:100%;margin-top:10px">&#8734;&nbsp; ENDLESS FRONTIER <small style="display:block;font-size:9px;opacity:.8">Survive escalating waves. How far can you go?</small></button>
           <div class="menu-tools">
             <button class="btn ghost" id="openLevels">LEVELS</button>
             <button class="btn ghost" id="openShop">SHOP</button>
@@ -1506,17 +1574,29 @@
         </div>
       </section>
       <section
-        class="overlay hidden"
+        class="overlay hidden route-panel"
         id="loadoutPanel"
         aria-label="Pilot hangar"
       >
         <div class="card">
+          <button class="modal-x" type="button" aria-label="Close hangar" data-close-panel>×</button>
           <div class="kicker">PILOT HANGAR</div>
           <h1 style="font-size: 48px">PICK YOUR<br /><span>FIGHTER</span></h1>
           <p class="sub">
             Choose a specialist or create a pilot of your own. Unlocks are saved
             on this device.
           </p>
+          <div class="pilot-stage" id="pilotStage" aria-label="Pilot preview">
+            <svg viewBox="0 0 100 126" role="img" aria-label="Selected pilot in armor">
+              <ellipse cx="50" cy="115" rx="31" ry="6" fill="#71f7ff22" />
+              <path d="M31 63 20 83l9 23h42l9-23L69 63Z" fill="#182b45" stroke="var(--pilot-color,#71f7ff)" stroke-width="3" />
+              <path d="M36 67h28l8 24H28Z" fill="var(--pilot-color,#71f7ff)" opacity=".76" />
+              <path d="M37 40c0-13 6-22 13-22s13 9 13 22v9H37Z" fill="var(--pilot-skin,#f2d2b8)" stroke="#fff" stroke-width="2" />
+              <path d="M34 42c0-18 7-27 16-27s16 9 16 27l-8-7H42Z" fill="#142039" stroke="#71f7ff" stroke-width="3" />
+              <path d="M45 43h10" stroke="#07101d" stroke-width="3" />
+              <path d="m20 82-9 4 7 9 10-5m52-8 9 4-7 9-10-5" fill="#20334d" stroke="#9cefff" stroke-width="2" />
+            </svg>
+          </div>
           <div class="card-grid" id="loadoutChoices"></div>
           <div class="section-label" style="margin-top: 16px">
             CREATE A CUSTOM PILOT
@@ -1547,11 +1627,12 @@
         </div>
       </section>
       <section
-        class="overlay hidden"
+        class="overlay hidden route-panel"
         id="themePanel"
         aria-label="Arena selection"
       >
         <div class="card">
+          <button class="modal-x" type="button" aria-label="Close arena archive" data-close-panel>×</button>
           <div class="kicker">ARENA ARCHIVE</div>
           <h1 style="font-size: 48px">
             CHOOSE YOUR<br /><span>BATTLEFIELD</span>
@@ -1566,11 +1647,12 @@
         </div>
       </section>
       <section
-        class="overlay hidden"
+        class="overlay hidden route-panel"
         id="levelsPanel"
         aria-label="Campaign levels"
       >
         <div class="card">
+          <button class="modal-x" type="button" aria-label="Close campaign map" data-close-panel>×</button>
           <div class="kicker">ARENA ZERO CAMPAIGN</div>
           <h1 style="font-size: 48px">PICK YOUR<br /><span>MISSION</span></h1>
           <p class="sub" id="campaignSummary">
@@ -1583,8 +1665,9 @@
           </div>
         </div>
       </section>
-      <section class="overlay hidden" id="shopPanel" aria-label="Pre-run shop">
+      <section class="overlay hidden route-panel" id="shopPanel" aria-label="Pre-run shop">
         <div class="card">
+          <button class="modal-x" type="button" aria-label="Close quartermaster" data-close-panel>×</button>
           <div class="kicker">
             QUARTERMASTER · <span id="shopCredits">2,000</span> CREDITS
           </div>
@@ -2179,6 +2262,14 @@
           const shipBox = $("loadoutChoices"),
             themeBox = $("themeChoices");
           if (!shipBox || !themeBox) return;
+          const activeCustomPilot = profile.customPilots.find(
+            (pilot) => pilot.id === profile.activePilot,
+          );
+          const pilotTints = { pulse: "#71f7ff", bulwark: "#ffe781", striker: "#ff4c9b" };
+          $("pilotStage")?.style.setProperty(
+            "--pilot-color",
+            activeCustomPilot?.color || pilotTints[profile.ship] || "#71f7ff",
+          );
           shipBox.replaceChildren();
           for (const [id, item] of Object.entries(shipCatalog)) {
             const owned = profile.ships.includes(id),
@@ -2224,7 +2315,7 @@
             const owned = item.cost === 0 || profile.themes?.includes(id),
               button = document.createElement("button");
             button.className = `choice-card${profile.theme === id ? " selected" : ""}`;
-            button.innerHTML = `<i class="theme-swatch" style="background:radial-gradient(ellipse at 68% 28%,${item.colors[3]},transparent 33%),linear-gradient(180deg,${item.colors[0]},${item.colors[1]})"><span>✦</span><em></em></i><b>${item.name}${profile.theme === id ? " · ON" : ""}</b><small>${owned ? item.desc : `${item.cost} credits · ${item.desc}`}</small>`;
+            button.innerHTML = `<i class="theme-swatch" style="background:radial-gradient(ellipse at 68% 28%,${item.colors[3]},transparent 33%),linear-gradient(180deg,${item.colors[0]},${item.colors[1]})"><span>&#10022;</span><em></em></i><b>${item.name}${profile.theme === id ? " · ON" : ""}</b><small>${owned ? item.desc : `${item.cost} credits · ${item.desc}`}</small>`;
             button.onclick = () => {
               profile.themes ||= ["midnight"];
               if (!owned) {
@@ -2252,7 +2343,7 @@
           box.replaceChildren();
           for (
             let stage = 1;
-            stage <= Math.max(5, profile.campaignLevel + 1);
+            stage <= Math.max(campaignChapters.length, profile.campaignLevel + 1);
             stage++
           ) {
             const chapter = campaignFor(stage);
@@ -2260,13 +2351,18 @@
             const button = document.createElement("button");
             button.className = `choice-card${profile.selectedLevel === stage ? " selected" : ""}`;
             button.disabled = !isUnlocked;
+            const art = document.createElement("i");
+            const theme = themeCatalog[chapter.arena] || themeCatalog.midnight;
+            art.className = "mission-art";
+            art.setAttribute("aria-hidden", "true");
+            art.style.background = `radial-gradient(ellipse at 70% 24%,${theme.colors[3]},transparent 35%),linear-gradient(155deg,${theme.colors[0]},${theme.colors[1]})`;
             const title = document.createElement("b");
             title.textContent = `${String(stage).padStart(2, "0")} · ${chapter.name}`;
             const desc = document.createElement("small");
             desc.textContent = isUnlocked
               ? `${chapter.story} ${chapter.objective}`
               : "Locked · defeat the previous Warden to open this chapter";
-            button.append(title, desc);
+            button.append(art, title, desc);
             button.onclick = () => {
               if (!isUnlocked) return;
               profile.selectedLevel = stage;
@@ -4114,17 +4210,42 @@
         $("activeTool1").onclick = () => activateGear(1);
         $("openLoadout").onclick = () => toggleSelectionPanel("loadoutPanel");
         $("openThemes").onclick = () => toggleSelectionPanel("themePanel");
-        $("closeLoadout").onclick = () =>
-          $("loadoutPanel").classList.add("hidden");
-        $("closeThemes").onclick = () =>
-          $("themePanel").classList.add("hidden");
+        $("closeLoadout").onclick = () => returnToMenu("loadoutPanel");
+        $("closeThemes").onclick = () => returnToMenu("themePanel");
+        document.querySelectorAll("[data-close-panel]").forEach((button) => {
+          button.addEventListener("click", () => {
+            const panel = button.closest(".route-panel");
+            if (panel) returnToMenu(panel.id);
+          });
+        });
+        document.querySelectorAll(".route-panel").forEach((panel) => {
+          panel.addEventListener("pointerdown", (event) => {
+            if (event.target === panel) returnToMenu(panel.id);
+          });
+        });
+        window.addEventListener("keydown", (event) => {
+          if (event.key !== "Escape") return;
+          const panel = document.querySelector(".route-panel:not(.hidden)");
+          if (panel) returnToMenu(panel.id);
+          else $("settingsOverlay").classList.add("hidden");
+        });
         $("createPilot").onclick = createCustomPilot;
+        $("pilotColor").addEventListener("input", (event) => {
+          $("pilotStage").style.setProperty("--pilot-color", event.currentTarget.value);
+        });
+        $("pilotSkin").addEventListener("change", (event) => {
+          $("pilotStage").style.setProperty("--pilot-skin", event.currentTarget.value);
+        });
         $("openSettings").onclick = () => {
           $("settingsOverlay").classList.remove("hidden");
         };
         $("closeSettings").onclick = () => {
           $("settingsOverlay").classList.add("hidden");
         };
+        $("settingsOverlay").addEventListener("pointerdown", (event) => {
+          if (event.target === $("settingsOverlay"))
+            $("settingsOverlay").classList.add("hidden");
+        });
         $("claimDaily").onclick = () => {
           if (profile.lastLoginClaim === dayStamp()) return;
           const yesterday = new Date();
