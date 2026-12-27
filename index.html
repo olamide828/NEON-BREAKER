@@ -12,9 +12,9 @@
       name="apple-mobile-web-app-status-bar-style"
       content="black-translucent"
     />
-    <link rel="manifest" href="manifest.webmanifest?v=7" />
+    <link rel="manifest" href="manifest.webmanifest?v=8" />
     <link rel="icon" href="icon.svg?v=6" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="icon-192.svg?v=1" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2" sizes="180x180" />
     <meta name="apple-mobile-web-app-title" content="Neon Breaker" />
     <title>NEON BREAKER — Arena Zero</title>
     <style>
@@ -566,6 +566,23 @@
         min-height: 94px;
         position: relative;
       }
+      .gear-preview {
+        height: 54px;
+        margin: -2px 0 7px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 4px 9px;
+        border: 1px solid #71f7ff24;
+        background: radial-gradient(ellipse at 76% 50%, #71f7ff22, transparent 44%), #030814;
+        color: var(--cyan);
+      }
+      .gear-preview svg { width: 74%; height: 48px; filter: drop-shadow(0 0 7px currentColor); }
+      .gear-preview b { font: 700 8px "Space Mono", monospace; color: #b9d7e9; }
+      .gun-scatter { color: #ff77ce; background-color: #100617; }
+      .gun-rail { color: #ffe781; background-color: #17120a; }
+      .gun-tempest { color: #91ff9a; background-color: #06130e; }
       .shop-choice small {
         font-size: 8px;
         line-height: 1.4;
@@ -682,6 +699,9 @@
         margin-bottom: 6px;
         border: 1px solid #ffffff30;
       }
+      #themeChoices .theme-swatch { display:block; width:100%; height:76px; margin:0 0 8px; position:relative; overflow:hidden; border:1px solid #b9eaff44; box-shadow:inset 0 -22px 24px #03071288; }
+      #themeChoices .theme-swatch span { position:absolute; left:54%; top:12%; color:#fff4b5; font-size:18px; text-shadow:0 0 12px currentColor; }
+      #themeChoices .theme-swatch em { position:absolute; left:-8%; right:-8%; bottom:-18px; height:43px; background:linear-gradient(165deg,transparent 45%,#030817aa 46%); border-top:2px solid #d5faff77; }
       .settings-row {
         display: flex;
         justify-content: space-between;
@@ -1456,6 +1476,7 @@
               INSTALL GAME</button
             ><span class="record">BEST SCORE<br /><b id="menuBest">0</b></span>
           </div>
+          <button class="btn pink" id="endlessStart" style="width:100%;margin-top:10px">♾&nbsp; ENDLESS FRONTIER <small style="display:block;font-size:9px;opacity:.8">Survive escalating waves. How far can you go?</small></button>
           <div class="menu-tools">
             <button class="btn ghost" id="openLevels">LEVELS</button>
             <button class="btn ghost" id="openShop">SHOP</button>
@@ -1929,6 +1950,33 @@
             pool: ["scout", "charger", "shooter", "tank"],
             objective: "Defeat the First Warden and uncover the next route.",
           },
+          {
+            name: "SUNKEN CIRCUIT",
+            story: "A drowned transit hub flickers back online beneath the old city.",
+            scene: "neon",
+            arena: "void",
+            boss: "ABYSS ENGINE",
+            pool: ["shooter", "charger", "tank"],
+            objective: "Cross the blackout zone and shut down the Abyss Engine.",
+          },
+          {
+            name: "REACTOR RUN",
+            story: "The Ember Foundry is melting through its containment ring.",
+            scene: "neon",
+            arena: "ember",
+            boss: "FURNACE KING",
+            pool: ["charger", "tank", "scout"],
+            objective: "Break the furnace guard before the reactor goes critical.",
+          },
+          {
+            name: "SKYFALL ARRAY",
+            story: "A storm above the clouds is powering a weapon aimed at the valley.",
+            scene: "neon",
+            arena: "aurora",
+            boss: "STORM ARCHON",
+            pool: ["shooter", "scout", "charger", "tank"],
+            objective: "Climb through the storm and silence the orbital array.",
+          },
         ];
         const campaignFor = (stage) => {
           const chapterNumber = Math.max(1, Math.floor(Number(stage) || 1));
@@ -2176,7 +2224,7 @@
             const owned = item.cost === 0 || profile.themes?.includes(id),
               button = document.createElement("button");
             button.className = `choice-card${profile.theme === id ? " selected" : ""}`;
-            button.innerHTML = `<i class="theme-swatch" style="background:linear-gradient(90deg,${item.colors[0]},${item.colors[1]})"></i><b>${item.name}${profile.theme === id ? " · ON" : ""}</b><small>${owned ? item.desc : `${item.cost} credits · ${item.desc}`}</small>`;
+            button.innerHTML = `<i class="theme-swatch" style="background:radial-gradient(ellipse at 68% 28%,${item.colors[3]},transparent 33%),linear-gradient(180deg,${item.colors[0]},${item.colors[1]})"><span>✦</span><em></em></i><b>${item.name}${profile.theme === id ? " · ON" : ""}</b><small>${owned ? item.desc : `${item.cost} credits · ${item.desc}`}</small>`;
             button.onclick = () => {
               profile.themes ||= ["midnight"];
               if (!owned) {
@@ -2277,7 +2325,11 @@
               : owned
                 ? "EQUIP GUN"
                 : `${item.cost} CR · BUY`;
-            button.append(title, desc, price);
+            const preview = document.createElement("div");
+            preview.className = `gear-preview gun-preview gun-${id}`;
+            preview.setAttribute("aria-hidden", "true");
+            preview.innerHTML = `<svg viewBox="0 0 160 62"><path d="M19 31h32l11-12h50l12 9h17v10h-17l-12 9H62L51 35H19z" fill="currentColor" stroke="#eafcff" stroke-width="2"/><path d="M77 20v22M91 20v22M105 21v20" stroke="#07111d" stroke-width="4"/><circle cx="135" cy="33" r="4" fill="#ffe781"/></svg><b>${item.weapon}</b>`;
+            button.append(preview, title, desc, price);
             button.onclick = () => {
               if (!owned) {
                 if (profile.credits < item.cost) {
@@ -2396,6 +2448,7 @@
           screenScale = 1,
           mobileFire = false,
           mobileFirePointer = null;
+        let runMode = "campaign";
         const audio = { ctx: null, enabled: true };
         function sound(
           freq = 440,
@@ -2539,7 +2592,8 @@
           shake = 0;
           updateHud();
         }
-        function start() {
+        function start(mode) {
+          if (mode === "campaign" || mode === "endless") runMode = mode;
           if (
             profile.selectedLevel !== 1 &&
             !profile.unlockedLevels.includes(profile.selectedLevel)
@@ -2548,12 +2602,13 @@
             toast("DEFEAT THE PREVIOUS WARDEN TO UNLOCK THIS LEVEL");
           }
           reset();
+          if (runMode === "endless") wave = 0;
           state = "playing";
           hideOverlays();
           $("pauseTouch").style.display = "grid";
           beginWave();
           updateGearHud();
-          toast(`LEVEL ${campaignLevel} · DEPLOY`);
+          toast(runMode === "endless" ? "ENDLESS FRONTIER · SURVIVE" : `LEVEL ${campaignLevel} · DEPLOY`);
         }
         function showMenu() {
           if (state !== "splash") return;
@@ -2663,7 +2718,12 @@
               contact: 2,
             },
           };
-          const s = specs[type];
+          const s = { ...specs[type] };
+          if (runMode === "endless") {
+            const threat = 1 + Math.min(1.4, Math.max(0, wave - 1) * 0.035);
+            s.hp = Math.ceil(s.hp * threat);
+            s.speed *= 1 + Math.min(0.4, Math.max(0, wave - 1) * 0.01);
+          }
           const e = {
             x,
             y,
@@ -2691,6 +2751,24 @@
           }
         }
         function beginWave() {
+          if (runMode === "endless") {
+            wave++;
+            if (profile.progress.wave < wave) profile.progress.wave = wave;
+            runTheme = themeCatalog[profile.theme] || themeCatalog.midnight;
+            waveClock = 0.8;
+            spawnClock = 0.12;
+            waveRemaining = Math.min(42, 5 + wave * 2);
+            const names = ["FRONTIER", "BREACH", "BLACKOUT", "LAST LIGHT"];
+            const label = names[Math.floor((wave - 1) / 4) % names.length];
+            $("chapterName").textContent = `ENDLESS ${label} · WAVE ${wave}`;
+            $("chapterStory").textContent = "Every wave sends a larger squad. Keep moving and keep the chain alive.";
+            const banner = $("chapterBanner");
+            banner.classList.add("show");
+            clearTimeout(banner.timer);
+            banner.timer = setTimeout(() => banner.classList.remove("show"), 2200);
+            toast(`WAVE ${wave} · THREAT RISING`);
+            return;
+          }
           wave = (campaignLevel - 1) * 3 + chapterEncounter;
           if (profile.progress.wave < wave) {
             profile.progress.wave = wave;
@@ -2858,6 +2936,7 @@
           pointer.down = false;
           mobileFire = false;
           mobileFirePointer = null;
+
           padPointers.clear();
           joystickPointer.id = null;
           joystickMove.x = 0;
@@ -3012,8 +3091,9 @@
             `${String(level).padStart(2, "0")} · ${player.weapon}`;
           $("loadout").textContent =
             `${String(level).padStart(2, "0")} · ${player.weapon}`;
-          $("wave").innerHTML =
-            `CHAPTER ${campaignLevel}<span> · ${chapterEncounter}/3</span>`;
+          $("wave").innerHTML = runMode === "endless"
+            ? `ENDLESS <span>${String(wave).padStart(2, "0")}</span>`
+            : `CHAPTER ${campaignLevel}<span> · ${chapterEncounter}/3</span>`;
           $("healthText").textContent =
             `${Math.max(0, player.hp)} / ${player.maxHp}`;
           $("healthFill").style.width =
@@ -3122,7 +3202,9 @@
           spawnClock -= dt;
           if (waveRemaining > 0 && spawnClock <= 0 && waveClock <= 0) {
             if (enemies.length < 26) {
-              const pool = campaignFor(campaignLevel).pool;
+              const pool = runMode === "endless"
+                ? campaignFor(Math.floor((wave - 1) / 4) + 1).pool
+                : campaignFor(campaignLevel).pool;
               const type = pool[Math.floor(Math.random() * pool.length)];
               spawnEnemy(type);
               waveRemaining--;
@@ -3272,9 +3354,13 @@
             if (clearedWave % 3 === 0)
               player.hp = Math.min(player.maxHp, player.hp + 1);
             $("runCredits").textContent = runCredits;
-            toast(
-              `ENCOUNTER ${chapterEncounter}/3 CLEARED · +${waveReward} CR`,
-            );
+            toast(runMode === "endless" ? `WAVE ${clearedWave} CLEARED · +${waveReward} CR` : `ENCOUNTER ${chapterEncounter}/3 CLEARED · +${waveReward} CR`);
+            if (runMode === "endless") {
+              saveProfile();
+              beginWave();
+              updateHud();
+              return;
+            }
             chapterEncounter++;
             saveProfile();
             beginWave();
@@ -3851,6 +3937,7 @@
             pointer.down = false;
             mobileFire = false;
             mobileFirePointer = null;
+
             joystickPointer.id = null;
             joystickMove.x = 0;
             joystickMove.y = 0;
@@ -3883,6 +3970,7 @@
             touchMove[direction] = false;
           mobileFire = false;
           mobileFirePointer = null;
+
           pointer.down = false;
           document
             .querySelectorAll(".pad button")
@@ -3965,6 +4053,7 @@
         const releaseTouches = () => {
           mobileFire = false;
           mobileFirePointer = null;
+
         };
         window.addEventListener("pointerup", (e) => {
           if (e.pointerId === mobileFirePointer) releaseTouches();
@@ -4013,8 +4102,8 @@
         $("openShop").onclick = () => openMenuPanel("shopPanel");
         $("closeLevels").onclick = () => returnToMenu("levelsPanel");
         $("closeShop").onclick = () => returnToMenu("shopPanel");
-        $("playLevel").onclick = () => start();
-        $("nextChapter").onclick = () => start();
+        $("playLevel").onclick = () => start("campaign");
+        $("nextChapter").onclick = () => start("campaign");
         $("completeMenu").onclick = () => {
           $("levelComplete").classList.add("hidden");
           state = "menu";
@@ -4082,7 +4171,8 @@
           syncSettings();
         });
         $("splashEnter").onclick = showMenu;
-        $("start").onclick = start;
+        $("start").onclick = () => start("campaign");
+        $("endlessStart").onclick = () => start("endless");
         $("restart").onclick = start;
         $("backToMenu").onclick = () => {
           state = "menu";

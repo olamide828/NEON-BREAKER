@@ -1,10 +1,11 @@
-const CACHE_NAME = "neon-breaker-shell-v7";
+const CACHE_NAME = "neon-breaker-shell-v8";
 const APP_SHELL = [
   "./index.html",
   "./manifest.webmanifest",
   "./icon.svg",
   "./icon-192.svg",
   "./icon-512.svg",
+  "./apple-touch-icon.png",
 ];
 
 self.addEventListener("install", (event) => {
