@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Neon Breaker: Arena Zero",
   "short_name": "Neon Breaker",
-  "description": "A neon arcade wave shooter. Survive the arena and break your high score.",
+  "description": "Explore 3D frontiers, fight the Wardens, build your weapon kit, and challenge a friend to a local duel.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
