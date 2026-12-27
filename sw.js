@@ -1,7 +1,9 @@
-const CACHE_NAME = "neon-breaker-shell-v9";
+const CACHE_NAME = "neon-breaker-shell-v10";
 const APP_SHELL = [
   "./index.html",
-  "./manifest.webmanifest",
+  "./styles.css?v=10",
+  "./game.js?v=10",
+  "./manifest.webmanifest?v=10",
   "./icon.svg",
   "./icon-192.svg",
   "./icon-512.svg",
