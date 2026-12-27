@@ -7,18 +7,18 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Neon Breaker" />
-  <link rel="manifest" href="manifest.webmanifest?v=10" />
-  <link rel="icon" href="icon.svg?v=10" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=10" sizes="180x180" />
+  <link rel="manifest" href="manifest.webmanifest?v=11" />
+  <link rel="icon" href="icon.svg?v=11" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=11" sizes="180x180" />
   <title>Neon Breaker // Frontier</title>
-  <link rel="stylesheet" href="styles.css?v=10" />
+  <link rel="stylesheet" href="styles.css?v=11" />
 </head>
 <body>
   <canvas id="world" aria-label="Three dimensional Neon Breaker game world"></canvas><div class="vignette"></div>
   <main class="app">
     <section class="screen active" id="home">
       <div class="topline"><div class="brand">NEON BREAKER <span style="color:#91a7bf">// FRONTIER PROTOCOL</span></div><div class="mono" id="homeStats">RANK 01 &nbsp;·&nbsp; 0 CREDITS</div></div>
-      <div class="hero"><div class="eyebrow" id="homeEyebrow">FRONTIER SYSTEMS ONLINE</div><h1>NEON<br><span>BREAKER</span></h1><p id="homeStory">An open frontier. Eight fractured worlds. The Wardens are waiting. Build your kit, claim the wilds, and keep pushing forward.</p><div class="hero-actions"><button class="btn" id="campaignBtn">RESUME CAMPAIGN&nbsp; ↗</button><button class="btn pink" id="endlessBtn">ENDLESS FRONTIER&nbsp; ∞</button><button class="btn ghost" id="duelBtn">LOCAL 1V1&nbsp; ⚔</button></div></div>
+      <div class="hero"><div class="eyebrow" id="homeEyebrow">FRONTIER SYSTEMS ONLINE</div><h1>NEON<br><span>BREAKER</span></h1><p id="homeStory">An open frontier. Eight fractured worlds. The Wardens are waiting. Build your kit, claim the wilds, and keep pushing forward.</p><div class="hero-actions"><button class="btn" id="campaignBtn">RESUME CAMPAIGN&nbsp; ↗</button><button class="btn pink" id="endlessBtn">ENDLESS FRONTIER&nbsp; ∞</button><button class="btn ghost" id="duelBtn">ONLINE 1V1&nbsp; ⚔</button></div></div>
       <nav class="home-nav"><button id="levelsBtn">MISSIONS</button><button id="shopBtn">ARMORY</button><button id="pilotBtn">PILOT</button><button id="arenaBtn">WORLDS</button><button id="missionBtn">CONTRACTS</button><button id="helpBtn">FIELD GUIDE</button></nav>
       <div class="profile-id"><span class="mono">PILOT ID &nbsp;<b id="pilotId">NB-000000</b></span><button class="btn ghost small" id="copyId">COPY ID</button></div>
     </section>
@@ -28,7 +28,7 @@
         <div class="hud-block hud-center"><span class="hud-label">SCORE &nbsp;·&nbsp; CHAIN</span><div class="hud-big"><span id="score">0</span> <span style="color:var(--pink)">×</span><span id="chain">0</span></div><span class="mono" id="runArena">SUNLIT WILDS</span></div>
         <div class="hud-block bars"><div><div class="bar-row"><span>HULL</span><b id="hpText">5 / 5</b></div><div class="bar"><i id="hpBar"></i></div></div><div><div class="bar-row"><span>SHIELD</span><b id="shieldText">0</b></div><div class="bar shield"><i id="shieldBar"></i></div></div></div>
       </div>
-      <div class="duel-hud hidden" id="duelHud">P1 <b id="p1Hp">5</b> &nbsp;·&nbsp; FIRST TO ZERO LOSES &nbsp;·&nbsp; P2 <b id="p2Hp">5</b></div>
+      <div class="network-hud hidden" id="networkHud"></div><div class="duel-hud hidden" id="duelHud"><span id="p1Label">P1</span> <b id="p1Hp">5</b> &nbsp;·&nbsp; FIRST TO ZERO LOSES &nbsp;·&nbsp; <span id="p2Label">P2</span> <b id="p2Hp">5</b></div>
       <div class="warden-bar hidden" id="wardenBar"><b id="wardenName">WARDEN</b><div><i id="wardenFill"></i></div></div>
       <button class="btn ghost small" id="pauseGame" style="position:absolute;right:16px;top:78px;pointer-events:auto">Ⅱ&nbsp; PAUSE</button>
       <div class="field-tools"><button class="btn ghost small" id="gear1Btn">G1 · MED</button><button class="btn ghost small" id="gear2Btn">G2 · KIT</button></div>
@@ -40,6 +40,7 @@
     <section class="screen" id="pauseScreen"><div class="panel-wrap"><div class="modal-card"><div class="eyebrow">FIELD SIGNAL PAUSED</div><h2>TAKE A<br><span style="color:var(--pink)">BREATHER</span></h2><p>Get your bearings. Your position and wave are saved for this run.</p><div class="actions"><button class="btn" id="resumeBtn">BACK IN</button><button class="btn ghost" id="quitBtn">RETURN TO HUB</button></div></div></div></section>
     <section class="screen" id="resultScreen"><div class="panel-wrap"><div class="modal-card"><div class="eyebrow" id="resultEyebrow">FRONTIER REPORT</div><h2 id="resultTitle">RUN<br><span style="color:var(--pink)">COMPLETE</span></h2><p id="resultText"></p><div class="grid" style="grid-template-columns:repeat(3,1fr);margin-top:15px"><div class="tile"><div class="tile-body"><small>SCORE</small><b id="resultScore">0</b></div></div><div class="tile"><div class="tile-body"><small>WAVE</small><b id="resultWave">1</b></div></div><div class="tile"><div class="tile-body"><small>REWARD</small><b id="resultCredits">0 CR</b></div></div></div><div class="actions"><button class="btn pink" id="againBtn">DROP AGAIN</button><button class="btn ghost" id="resultHome">HUB</button></div></div></div></section>
   </main>
-  <script src="game.js?v=10"></script>
+  <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js" crossorigin="anonymous"></script>
+  <script src="game.js?v=11"></script>
 </body>
 </html>
